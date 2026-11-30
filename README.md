@@ -1,8 +1,12 @@
 # Ghost Users
 
+**[Open the live demo](https://ghost-users.streamlit.app)**
+
+[![Ghost Users: a recorded race of one persona on a clean and a flawed version of the same store](assets/screenshot-overview.png)](https://ghost-users.streamlit.app)
+
 AI test users that walk through a website, think out loud and give up where real customers would.
 
-Final project, MSBA Digital Product Management.
+Final project, MSBA Digital Product Management. The demo shows every recorded session and result; live runs in the hosted version are passcode-protected because they use paid API calls.
 
 ---
 
