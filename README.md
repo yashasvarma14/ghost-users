@@ -1,270 +1,182 @@
 # Ghost Users
 
-**Agentic-AI usability testing.** AI personas ("ghosts") open a real website in a real browser, try to complete a goal, and think out loud while they do it. The app reports where they struggled, shows a conversion funnel, and runs a proper A/B comparison between two versions of a page.
+AI test users that walk through a website, think out loud and give up where real customers would.
 
-MSBA Digital Product Management final project.
-
----
-
-## Quick start
-
-**Requirements:** Python 3.11+ and an Anthropic API key.
-
-```powershell
-# 1. Install (one time, about 2 minutes)
-python -m venv .venv
-.venv\Scripts\python -m pip install -r requirements.txt
-.venv\Scripts\python -m playwright install chromium
-
-# 2. Add your API key
-copy .env.example .env
-notepad .env          # paste your key after ANTHROPIC_API_KEY=
-```
-
-On Mac/Linux use `python3 -m venv .venv`, `.venv/bin/python` instead of `.venv\Scripts\python`, `cp` instead of `copy`, and any text editor.
-
-### The single command: run the full experiment
-
-```powershell
-.venv\Scripts\python run_experiment.py --analyze
-```
-
-This runs **5 personas × 2 variants × 3 repetitions = 30 sessions** against the local CampusEats test site, then prints the full analysis (A/B stats, funnel, issues, flaw detection). It starts the test site by itself, prints a cost/time estimate first (about **$1.50 and 13 minutes**) and asks before spending anything. Add `--yes` to skip the question.
-
-### The dashboard
-
-```powershell
-.venv\Scripts\streamlit run app.py
-```
-
-Opens http://localhost:8501. The sidebar runs **Story** (Overview, How it works), **Product** (Live run, A/B experiment, Report) and **Setup** (Personas). The style is white paper, black ink and one ultraviolet accent (`#5b2bff`) that always marks Variant B or a planted flaw, set in Archivo. All styling lives in `ui/swiss.css`:
-
-| Page | What it does |
-|---|---|
-| **Overview** | The product in one screen: the headline, a side-by-side replay of Margaret on both designs (a real recorded race on the current store, plays without the API), three numbers from the headline experiment with a ghost's own words, a four-step summary of how it works, and a link to try it live. Rebuild the replay with `python scripts/build_demo.py`. |
-| **How it works** | Why the project exists and how the pieces fit: the problem, the idea, a diagram of persona → ghost in a browser → log → findings, how it was tested (all three runs side by side) and what it can and can't do. The full technical method (prompting, frustration model, statistics, validity) is folded underneath. |
-| **Live run** | A guided head-to-head race: pick a persona, see what A and B are (and which flaws to watch for in B), then one click runs the same ghost on both designs at once. Each lane narrates look → think → act, shows the ghost's thought, tracks frustration, and flags planted flaws as they're hit. The race runs in the background, so clicking around or switching pages doesn't stop it. It ends with a verdict, an A-vs-B recap, and a step-by-step replay of both runs. About $0.10 per race. |
-| **A/B experiment** | Opens on the headline experiment: success for A and B, a one-line verdict, success by persona, and which planted flaws the ghosts found. The z-test, Fisher's exact test, 95% CI, Welch t-tests and sample-ratio check are under "Statistics in detail". Can also start a new experiment. |
-| **Report** | Opens on the headline experiment (or this session's live races): three findings computed from the data, where sessions drop off, a session player (click any step, ← →, or Play) and ranked issues with quotes. Frustration over time, every journey and the raw data are folded away. |
-| **Personas** | The five ghosts, the research behind each trait, how each trait changes their behavior, and how robust the result is to the frustration rules. |
+Final project, MSBA Digital Product Management.
 
 ---
 
-## All commands
+## Abstract
 
-| Command | What it does | Cost |
-|---|---|---|
-| `python serve_site.py` | Serves the test site: Variant A on :8001, Variant B on :8002 (every other command starts it automatically) | free |
-| `python tests/smoke_site.py` | Scripted (non-AI) check that both variants work and all 4 flaws exist | free |
-| `python run_one.py --persona margaret --variant B` | One ghost, one site, printed step by step. `--headed` shows the browser; `--url ... --goal ...` tests any site | ~$0.05 |
-| `python run_one.py --persona alex --variant A --mock` | Same, with a rule-based stand-in brain (tests the plumbing, no API key needed) | free |
-| `python run_experiment.py` | Full experiment. Options: `--n 5`, `--personas jordan dave`, `--variants A`, `--parallel 3`, `--yes`, `--analyze`, `--mock` | ~$0.05/run |
-| `python analyze.py` | Analyze the latest experiment (or `--experiment <id>`). LLM results are cached; `--refresh` redoes them, `--no-llm` skips them | ~$0.05 once |
-| `streamlit run app.py` | Dashboard | per run |
+Usability testing finds friction before it reaches customers, but each round requires recruiting participants, running sessions and reviewing recordings, so small design changes often ship untested. This project asks whether AI agents with defined personas can serve as an inexpensive first round of testing. Each agent ("ghost") is given a persona, a goal and control of a real browser, and it records what it sees, does and thinks at every step. To evaluate the approach against a known answer, I built a small food-ordering store in two versions: a clean one and one with four usability flaws planted and documented in advance. Across three runs of a 30-session experiment, every ghost completed the clean store, while completion on the flawed store ranged from 47% to 73%. In the headline run the difference was statistically significant (Fisher's exact p = 0.002), and the ghosts described three of the four planted flaws in their own words without access to the answer key. The method cost about $0.05 and 30 seconds per session. It does not replace human testing: the agents read more carefully than people do, and the frustration model is an assumption that has not yet been calibrated against human sessions.
 
-(Prefix each with `.venv\Scripts\` on Windows, e.g. `.venv\Scripts\python run_one.py ...`.)
+## Motivation
 
-Settings live in `.env` / `config.py`: `GHOST_MODEL` (default `claude-sonnet-5-5`), `GHOST_EFFORT` (default `low`), `GHOST_MAX_STEPS` (15), `GHOST_RUN_TIMEOUT_S` (60), `GHOST_FALLBACKS` (1).
+Most design decisions are validated after launch through conversion metrics, by which point the friction has already cost customers. Moderated usability testing finds problems earlier, but it is slow and expensive enough that teams reserve it for large changes. Nielsen and Landauer (1993) showed that about five users per round uncover most usability problems, while comparing two designs quantitatively needs closer to twenty users per group (Nielsen, 2006). Between testing nothing and recruiting forty people there is a gap, and most small product changes fall into it.
 
----
+Recent language models can operate a web browser from screenshots. That raised a product question that sits where this program meets: product thinking (funnels, A/B tests, why users abandon), analytics (experimental design and inference) and a new technology. If agents can behave enough like distinct kinds of users, they could fill that gap as a screening step before human testing.
 
-## How it works
+## Research question and hypotheses
 
-### The agent loop (`ghost/agent.py`)
+**Can AI personas act as a first round of usability testing, good enough to tell a flawed design from a clean one and explain why?**
 
-Every step:
+- **H1.** Personas complete the task less often on the flawed design than on the clean one.
+- **H2.** Without seeing the answer key, the personas' think-aloud comments identify the planted flaws.
+- **H3.** Persona traits matter: low-patience personas abandon the flawed design more often than patient ones.
 
-1. **Observe** (`ghost/observer.py`). Take a screenshot of the visible screen, and tag every visible button, link, input and select with a numbered `data-ghost-id`. The model gets a list like `[7] button "Add to cart"`. Clicking by number is much more reliable than asking an LLM for pixel coordinates. Only elements **on screen** are listed, plus a note like "4 more below, scroll to see them", so a ghost can't "see" a footer link a real person would have to scroll to. Unlabeled elements show as `(no text)`, which is exactly how an unlabeled icon looks to a screen reader.
-2. **Decide** (`ghost/brain.py`). One Claude call with the persona, goal, a short text history, the element list and the screenshot. The model must call exactly one tool: `click`, `type`, `fill_form`, `select`, `scroll`, `go_back`, `finish`, or `give_up`. Every tool also requires a first-person in-character `thought`, a `frustration` self-rating, and the `obstacle` it just hit. `strict: true` makes the API guarantee those fields.
-3. **Act** with Playwright. Failures are fed back the way a person would experience them ("tried to click it but nothing happened, something seems to be covering it"), not as Playwright errors.
-4. **Log** the step number, URL, page, action, thought, frustration, obstacle, screenshot path and timestamp to `runs/<run_id>/run.json`, plus one PNG per step.
+## Method
 
-**Guardrails:** max 15 steps; 60s per run; the browser itself aborts any navigation to a different host:port; anything typed that looks like a real card number gets swapped for the `4242 4242 4242 4242` test card; ghosts are told to use only obviously fake data ("Test User", `test.user@example.com`).
+### The agent loop
 
-### Personas (`personas.json`, editable)
+Each session is a loop of four steps, repeated until the ghost finishes, gives up or reaches its step budget.
 
-| Persona | Age | Device | Tech | Patience |
-|---|---|---|---|---|
-| Jordan, college student between classes | 20 | mobile | high | low |
-| Margaret, first-time online orderer | 68 | desktop | low | high |
-| Priya, budget-conscious price comparer | 26 | desktop | medium | medium |
-| Dave, distracted parent | 41 | mobile | medium | low |
-| Alex, power user | 29 | desktop | high | medium |
+1. **Observe.** The ghost receives a screenshot of the visible screen and a numbered list of the interactive elements currently in view, for example `[7] button "Add to cart"`. Referring to elements by number is far more reliable than asking a model for pixel coordinates, an idea closely related to set-of-mark prompting (Yang et al., 2023). Only on-screen elements are listed, so a ghost cannot "see" a footer link that a person would have to scroll to find. Unlabeled controls appear as `(no text)`, which is how they would reach a screen reader.
+2. **Decide.** One call to Claude receives the persona, the goal, a short history and the observation, and must answer with exactly one action (`click`, `type`, `fill_form`, `select`, `scroll`, `go_back`, `finish` or `give_up`). Each action must include a first-person thought, a self-rated frustration score and the obstacle the ghost just encountered. The API's strict schema mode guarantees these fields are present.
+3. **Act.** Playwright performs the action in a real Chromium browser. Failures are reported back as a person would experience them ("something seems to be covering it"), not as software errors.
+4. **Log.** The step, URL, action, thought, frustration, obstacle and a screenshot are saved, so every session can be replayed and re-analyzed without running it again.
 
-Mobile personas use Playwright's iPhone 13 emulation (real viewport, user agent, touch).
+Safeguards limit each session to 15 steps and 60 seconds, block navigation away from the test site, and replace anything resembling a real card number with the standard `4242 4242 4242 4242` test card.
 
-**Traits change behavior in code, not just in the prompt:**
+### Personas
+
+Five personas were defined, each with traits drawn from published research on how shoppers behave.
+
+| Persona | Age | Device | Tech comfort | Patience | Grounding |
+|---|---|---|---|---|---|
+| Jordan, student between classes | 20 | mobile | high | low | Mobile carts are abandoned more often than desktop ones (Contentsquare); attention on the move comes in short bursts (Oulasvirta et al., 2005) |
+| Margaret, first-time online orderer | 68 | desktop | low | high | Older adults report lower confidence using new devices (Pew Research Center, 2017) |
+| Priya, budget-conscious comparer | 26 | desktop | medium | medium | Unexpected extra costs are the most cited reason for abandoning checkout (Baymard Institute) |
+| Dave, distracted parent | 41 | mobile | medium | low | As for Jordan |
+| Alex, power user | 29 | desktop | high | medium | Users expect a site to work like the sites they already know (Jakob's Law, NN/g) |
+
+Traits change behavior in code, not only in the prompt. An early pilot showed why: when asked to rate its own frustration, the model stayed politely near 2 out of 5 regardless of what happened, so patience had no effect. I therefore separated perception from personality. The model reports which obstacle it hit, and a fixed rule converts obstacles into frustration according to the persona.
 
 | Trait | Effect |
 |---|---|
-| Patience → step budget | low 12, medium 14, high 15 steps |
-| Patience → frustration per obstacle | low +2, medium/high +1 |
-| Patience → rage quit | low quits the moment frustration hits 5; medium after two 5s in a row; high never force-quits. A step only counts toward a rage quit if the ghost is still stuck on it (it reported an obstacle). |
-| Low tech comfort | +1 extra frustration when guessing at unclear labels or hunting for things; prompted to read literally and avoid unlabeled icons |
-| Device | viewport, touch emulation, prompt context |
+| Patience | Step budget of 12, 14 or 15. Each obstacle adds 2 frustration points for low patience and 1 otherwise. A low-patience ghost quits the first time frustration reaches 5 while it is still stuck, a medium one after two such steps in a row, and a high one never quits on frustration alone. |
+| Tech comfort | Low comfort adds 1 point when the ghost meets an unclear label or cannot find something, and the ghost is told to read literally and avoid unlabeled icons. |
+| Device | Mobile personas use Playwright's iPhone 13 emulation (viewport, user agent and touch). |
 
-### Test site with ground truth (`site/`, `ground_truth.json`)
+Frustration falls by one point after two calm steps in a row. The model's own rating is still logged for comparison.
 
-**CampusEats** is a small campus food store (menu → item → cart → checkout → confirmation). Both variants share the same menu, prices, cart logic and food photos (`site/shared/`; photos from Unsplash, credited in `site/shared/img/CREDITS.md`); only the UI differs, so any A/B difference comes from the UX. The first two runs in the results below ran before the photos were added; the headline run uses them.
+### Test environment with a known answer
 
-- **Variant A (clean):** labeled cart in the header with a count, a "View cart →" link after adding, one clear "Checkout →" button, a 4-field checkout with inline errors.
-- **Variant B (flawed)** has 4 planted flaws:
-  1. **F1:** the cart is only a small, unlabeled, faded icon in the footer, and "Added." disappears after 2s with no link.
-  2. **F2:** identical "Continue" (actually *back to menu*) and "Proceed" (checkout) buttons.
-  3. **F3:** a 9-field checkout where Phone is required but has no asterisk, with a vague error that doesn't name the field.
-  4. **F4:** a promo popup that covers the "Place order" button, closable only by a tiny low-contrast ×.
+To judge whether the ghosts find real problems, the problems had to be known in advance. CampusEats is a small campus food store (menu, item, cart, checkout, confirmation) built in two variants that share the same menu, prices, cart logic and photos and differ only in their interface.
 
-**Goal for both:** "Order one burrito and check out for under $15." A regular burrito totals $11.26 and a large $13.97; two burritos go over. The decoy "Burrito Bowl" doesn't count.
+- **Variant A (clean):** a labeled cart with an item count, a "View cart" link after adding, one clear checkout button and a four-field checkout with inline errors.
+- **Variant B (flawed)** contains four planted flaws, documented in `ground_truth.json` before any testing:
+  - **F1.** The cart is only a small, faded, unlabeled icon in the footer, and the "Added." message disappears after two seconds.
+  - **F2.** The cart offers two identical buttons, "Continue" (which returns to the menu) and "Proceed" (which goes to checkout).
+  - **F3.** The nine-field checkout requires a phone number but does not mark it as required, and its error message does not name the field.
+  - **F4.** A promotional popup covers the "Place order" button and can only be closed with a small, low-contrast ×.
 
-### Analysis (`ghost/analysis.py`, `analyze.py`)
+The goal for every session was "Order one burrito and check out for under $15." Success was verified from the order actually placed on the confirmation page, not from the ghost's claim that it had finished.
 
-- **Verified success.** The ghost saying "done" isn't trusted. On CampusEats the placed order is read from the page and checked against the goal (confirmation page, exactly one burrito, under $15). Claim vs reality mismatches are reported.
-- **Funnel:** % of sessions reaching each page.
-- **Friction detection:** one LLM call per variant reads every thought and returns de-duplicated issues with severity, pages, run IDs and quotes. **This call never sees `ground_truth.json`.** A second, separate call maps each issue to a planted flaw (or "NONE"). **Flaw detection rate** = planted flaws matched by ≥1 issue / 4, plus the % of B sessions that surfaced each flaw.
-- **A/B stats:** success rate per variant, two-proportion z-test (pooled SE), 95% Wald CI on the difference, Fisher's exact test (valid at small N), Welch t-tests on steps (successful sessions only) and frustration, and a **sample-ratio check** (chi-square of observed vs planned runs per arm, α = 0.01).
-- **Usability score (0-100)** = 50% success rate + 30% calm (1 − (avg frustration − 1)/4) + 20% efficiency (best path ÷ average successful path, same yardstick for both variants).
+### Experimental design
 
+Five personas each attempted both variants three times, for 30 sessions per experiment. Sessions ran in shuffled, interleaved order so that any slowdown or instability in the API affected both variants equally. The full experiment was run three times as the store's visual design changed, while its flaws, prices and page flow stayed identical.
 
-### Are the frustration rules arbitrary? (`ghost/sensitivity.py`)
+### Measures and analysis
 
-Frustration is computed from the obstacles each ghost logged, so every recorded session can be replayed under different rules with no new API calls: `python -m ghost.sensitivity` (headline) or `python -m ghost.sensitivity <experiment_id>`. It tests 48 rulebooks: points per obstacle for impatient personas (+1/+2/+3) and for everyone else (+1/+2), the low-tech penalty (0/+1), the quit level (4/5) and the cool-down (2/3 calm steps). If new rules would make a ghost quit earlier, that session becomes a failure. If a ghost originally rage-quit but the new rules wouldn't make it quit, its outcome is unknown, so success is reported as a worst-case and a best-case bound. Sanity check: replaying with today's rules reproduces every logged outcome exactly.
-
-**Results (first run; the headline run is even stronger: B worse under all 48 rulebooks):**
-- A stays at 100% and **B is more frustrating than A under all 48 rulebooks**.
-- **Four of the five rules change nothing.** The success gap depends on one assumption only: that impatient users escalate faster.
-  - At +2 or +3 per obstacle, A beats B significantly in every setting (32/48 overall).
-  - At +1, Jordan and Dave stop rage-quitting and their outcomes become unknown.
-- The replication behaves the same way: B is worse in 44/48 settings, and B is more frustrating in 48/48.
-
-**Why +2 for impatient personas is defensible:**
-- Shoppers abandon carts considerably more often on phones than on desktop, roughly 7–15 points higher across datasets ([Contentsquare](https://contentsquare.com/blog/shopping-cart-abandonment-rate-statistics/)).
-- Attention on the move comes in short bursts ([Oulasvirta et al., CHI 2005](https://researchportal.helsinki.fi/en/publications/interaction-in-4-second-bursts-the-fragmented-nature-of-attention/)).
-
-The evidence supports the direction; the exact size would need calibration against human sessions.
-
-### Personas grounded in research (`personas.json` → `evidence`)
-
-Each persona's traits cite published research on how real shoppers behave:
-- **Mobile abandonment and fragmented attention:** Jordan and Dave.
-- **Older adults' device confidence** ([Pew Research](https://www.pewresearch.org/internet/2017/05/17/barriers-to-adoption-and-attitudes-towards-technology/), 2015 survey data): Margaret.
-- **Extra costs as the top checkout-abandonment reason** ([Baymard](https://baymard.com/blog/cart-abandonment-rate)): Priya.
-- **Jakob's Law** ([NN/g](https://www.nngroup.com/videos/jakobs-law-internet-ux/)): Alex.
-
-The sources appear on the Personas page, and the robustness check appears on the Personas page and in the technical details on How it works.
-
----
+- **Task success**, compared with a two-proportion z-test, a 95% confidence interval on the difference and Fisher's exact test, which is the more reliable test at this sample size.
+- **Steps to completion** and **average frustration**, compared with Welch's t-test.
+- **Sample-ratio check**, a chi-square test that each variant received the planned number of sessions.
+- **Funnel**, the share of sessions reaching each page.
+- **Flaw detection.** One model call reads every thought from a variant and extracts a de-duplicated list of issues with supporting quotes. This call never sees the answer key. A second, separate call matches each issue to a planted flaw or to none. Detection is reported both as the number of flaws found and as the share of B sessions in which each flaw was raised.
 
 ## Results
 
-The same 30-session experiment (5 personas × 2 designs × 3 runs) was run three times as CampusEats' look changed. The flaws, prices and page flow were identical every time.
-
 | Run | Store version | Completed on A | Completed on B | Fisher's exact p | Flaws found |
 |---|---|---|---|---|---|
-| **Headline** `exp-20261129-183057-current-store` | current (restyled, food photos) | **100%** | **47%** | **0.002** | 3 of 4 |
-| First run `exp-20261129-034056-main` | original | 100% | 60% | 0.017 | 3 of 4 |
-| Second run `exp-20261129-085419-redesign-v3` | restyled, before photos | 100% | 73% | 0.10 | 3 of 4 |
+| **Headline** | current (restyled, with photos) | **100%** | **47%** | **0.002** | 3 of 4 |
+| First run | original | 100% | 60% | 0.017 | 3 of 4 |
+| Second run | restyled, before photos | 100% | 73% | 0.10 | 3 of 4 |
 
-**Why the headline is the current-store run:** it's the store people see in the dashboard, so its numbers match every session replay. All three runs point the same way; only the size of the gap and its certainty vary. That's expected with 15 sessions per design, and it's why the table above shows all of them.
+I treat the current-store run as the headline because it uses the store shown in the dashboard, so its numbers match every session replay. All three runs are reported because, at 15 sessions per variant, the size of the gap varies from run to run.
 
-### Headline (experiment `exp-20261129-183057-current-store`, 30 sessions, $1.30)
+### Headline run (30 sessions, $1.30)
 
 | | A (clean) | B (flawed) |
 |---|---|---|
-| Success rate | **100%** (15/15) | **47%** (7/15) |
+| Task success | 100% (15/15) | 47% (7/15) |
 | Steps, successful sessions | 7.4 | 9.1 |
-| Avg frustration (1-5) | 1.00 | 2.72 |
+| Average frustration (1 to 5) | 1.00 | 2.72 |
 | Gave up | 0 | 8 |
-| Usability score | 98.9 | 55.7 |
 
-- **Success gap:** A − B = **+53 pts**, 95% CI [+28, +79]; z = 3.30, p = 0.001; **Fisher's exact p = 0.002**.
-- **Steps and frustration** also differ strongly (Welch, both p < 0.0001). The sample ratio check passed.
-- **Personas behaved differently:**
-  - Jordan and Dave (low patience, on phones) quit B in all 6 of their runs.
-  - Margaret and Priya mostly pushed through, frustrated.
-  - Alex finished every B run.
-- **Flaw detection: 75% (3 of 4).**
-  - F1, the hidden cart, was surfaced in 100% of B sessions.
-  - F2, Continue vs Proceed, in 93%.
-  - F4, the popup, in 53%; the rest quit before reaching checkout.
-  - **F3 was missed again.**
-- **Unplanned findings:** the ghosts also flagged the jump from the item price to the total (tax and fee) and the missing CVC field.
-- **Robustness:** replayed under 48 alternative frustration rulebooks, B converted worse and was more frustrating under every one. The gap is significant whenever impatient personas escalate faster than others (32 of 48).
+- **H1 is supported.** The success gap was 53 points (95% CI 28 to 79; z = 3.30, p = 0.001; Fisher's exact p = 0.002). Steps and frustration also differed (Welch, both p < 0.0001), and the sample-ratio check passed.
+- **H2 is partly supported.** The ghosts raised F1 in every B session, F2 in 93% and F4 in 53%; the remaining sessions ended before reaching the popup. F3 was never raised. The ghosts also reported two issues that were not planted: the jump from item price to total once tax and a service fee are added, and the missing CVC field on B's checkout.
+- **H3 is supported.** Jordan and Dave, the two low-patience mobile personas, abandoned B in all six of their sessions. Margaret and Priya mostly finished despite high frustration, and Alex finished every B session.
 
-### First run (experiment `exp-20261129-034056-main`, original store, $1.25)
+### Robustness of the frustration model
 
-| | A (clean) | B (flawed) |
-|---|---|---|
-| Success rate | **100%** (15/15) | **60%** (9/15) |
-| Steps, successful sessions | 7.0 | 8.8 |
-| Avg frustration (1-5) | 1.00 | 2.64 |
-| Gave up | 0 | 6 |
-| Usability score | 100 | 64 |
+Because frustration is computed from logged obstacles, every recorded session can be replayed under different rules without new API calls. I replayed all sessions under 48 alternative rulebooks, varying the penalty for impatient personas (+1, +2, +3), the penalty for everyone else (+1, +2), the low-tech penalty (0, +1), the quit threshold (4, 5) and the cool-down (two or three calm steps). Replaying with the original rules reproduces every logged outcome exactly.
 
-- Success gap A − B = **+40 pts**, 95% CI [+15, +65]; z = 2.74, **p = 0.006**; Fisher's exact **p = 0.017**. Steps and frustration also differ significantly (Welch, both p < 0.0001). Sample ratio check passed (15/15 per arm).
-- **Personas behaved differently:** Jordan and Dave (low patience, mobile) quit B in all 6 of their runs; Margaret (low tech, high patience) finished every B run but with the highest frustration (3.78).
-- **Flaw detection: 75% (3/4).** F1 cart icon was surfaced in 87% of B sessions, F2 Continue/Proceed in 87%, F4 popup in 60% (the rest quit before checkout). **F3 was missed** (see limitations). One real issue not in the ground truth was found: B's checkout has no CVC field. Zero issues were reported on A.
+In the headline run, B converted worse and was more frustrating than A under all 48 rulebooks. The success gap remained significant in 32 of 48, specifically whenever impatient personas escalate faster than others. The other parameters did not change the conclusion. The result therefore rests on one assumption, that impatient users lose patience faster, which the research on mobile abandonment supports in direction but not yet in size.
 
-### Second run (experiment `exp-20261129-085419-redesign-v3`, restyled store before photos, with the rage-quit fix, $1.47)
+## Discussion
 
-The same 30-session design was re-run on the restyled CampusEats, with the rage-quit fix (design decision 7) in place.
+The ghosts separated the clean design from the flawed one in every run, and their failures clustered where the planted flaws were, which is the main requirement for a screening tool. The differences between personas were also behavioral, not just stylistic: the same flaw that stopped an impatient phone user was an irritation to a patient desktop user. That is the kind of evidence a product team needs when deciding which flaw to fix first.
 
-| | A (clean) | B (flawed) |
-|---|---|---|
-| Success rate | **100%** (15/15) | **73%** (11/15) |
-| Steps, successful sessions | 7.4 | 9.9 |
-| Avg frustration (1-5) | 1.00 | 2.78 |
-| Gave up | 0 | 4 |
-| Usability score | 98.9 | 67.4 |
-
-- **The direction and the persona pattern held.** Jordan and Dave (low patience, mobile) again accounted for every B give-up (4 of 6 of their B runs). Margaret again finished every B run with the highest frustration (3.93). Steps and frustration still differ strongly (Welch, both p < 0.0001).
-- **The success gap was smaller:** +27 pts, 95% CI [+4, +49]; z-test p = 0.03, but **Fisher's exact p = 0.10, not significant**. A swing of a few sessions per arm moves the result across the 0.05 line, which is what you'd expect with 15 sessions per arm (see Limitations).
-- **Flaw detection was again 75%:** F2 surfaced in 100% of B sessions, F1 and F4 in 80% each, and F3 was again missed. For the first time two mild issues were reported on A: on mobile, "Add to cart" is below the fold, and tax and the service fee only appear in the cart.
-
----
-
-## Design decisions worth knowing (and why)
-
-1. **`fill_form` tool (added beyond the original tool list).** With one field per step, B's shortest possible path took about 17 steps, so with a 15-step cap B failed because of the budget, not the UX. `fill_form` fills several visible fields in one step and keeps the 15-step / 60s guardrails meaningful.
-2. **Frustration is computed, not just self-reported.** Asked directly, the model stayed politely around 2-3 no matter what, so nobody ever hit 5 and patience changed nothing. Now Claude *perceives* (reports the `obstacle`) and the code *models the persona* (turns obstacles into frustration using the traits). The model's own rating is still logged as `frustration_self` for comparison.
-3. **Rage quit happens before the action**, so an impatient ghost closes the tab instead of performing the click it had chosen.
-4. **Each step is a fresh request** (not a growing chat with every old screenshot), so step 15 costs about the same as step 1.
-5. **Variants run interleaved in shuffled order**, so API slowdowns or flakiness hit both arms equally.
-6. **Sequential by default**, with `--parallel N` available. Cost is the same either way; sequential is less flaky.
-7. **Rage quit requires still being stuck (bug found and fixed).** Frustration only cools down after two calm steps, so right after a ghost solved a problem it was still at 5 for one step. The medium-patience rule counted that calm step as its "second 5" and force-quit ghosts *at the exact moment they had just closed the popup*. After CampusEats was restyled (Fraunces + Inter instead of emoji, no layout or flaw changes), a re-run had 4 of these false quits, which pushed B down to 33%. Now a step only counts toward a rage quit if the ghost reported an obstacle on it. I checked the first run `main`: all 6 of its forced quits happened while the ghost was still stuck, so its numbers are unaffected. That re-run is archived in `runs/experiments/archive/` and not used (so are the early stage-3 test runs).
+The missed flaw is informative. F3 relies on people skipping a field that looks optional, but the ghosts filled in every field, including the unmarked phone number, so the trap never triggered. Likewise, every ghost guessed correctly that "Proceed" meant checkout, so F2 appeared as hesitation and frustration rather than wrong clicks. Language-model agents appear to be more diligent readers than people, which makes them good at noticing confusing interfaces and poor at reproducing careless behavior.
 
 ## Limitations
 
-- **LLM ghosts are more thorough than people.** They filled in *every* field including the unmarked Phone, so F3's hidden-required-field trap never triggered. Real users skip fields that look optional. Detecting "this form is too long" from behavior would need ghosts that model laziness or skipping.
-- **LLMs are good at decoding ambiguity.** Every ghost guessed that "Proceed" meant checkout, so F2 showed up as hesitation and frustration, not as wrong clicks.
-- **Small N.** 15 sessions per arm. Fisher's exact test is the safer p-value, and the Wald CI is approximate (it collapses at 0% or 100%). The three runs show the cost of this: the same design produced B success of 60%, 73% and 47%, with Fisher's p of 0.017, 0.10 and 0.002. Steps and frustration were stable across all three, so they're the more reliable signals at this sample size. Use `--n 5` or more when you need a firm success-rate result.
-- **Frustration is a model.** The obstacle penalties are assumptions, not measured human data. The sensitivity analysis shows the frustration gap holds under every tested rulebook; the success gap depends on impatient users escalating faster, which is supported by research but not calibrated on people.
-- **The ghosts are not real users.** This is a cheap early filter that catches obvious friction before (not instead of) human testing.
+- **Sample size.** With 15 sessions per variant, the B success rate moved between 47% and 73% across identical designs, and the second run was not significant on its own. Steps and frustration were stable across all three runs and are the more reliable signals at this scale.
+- **The frustration model is an assumption.** The penalties are design choices, not measured human data. The sensitivity analysis shows which conclusions depend on them, but the model has not been calibrated against human sessions. That is the most important next step.
+- **Agents are not users.** They read more carefully and decode ambiguity better than people, so flaws that depend on inattention are likely to be missed.
+- **One task on one site.** The test store was built for this study. Results on larger, real sites with longer journeys may differ.
 
-## Project structure
+## Design decisions
+
+- **A `fill_form` action.** With one field per step, the shortest path through B's checkout took about 17 steps, so a 15-step budget would have failed B because of the budget rather than the design. Filling several visible fields in one step keeps the step budget meaningful.
+- **Each step is a fresh request** containing only a short text history, not a growing conversation with every earlier screenshot, so the fifteenth step costs about the same as the first.
+- **Quitting happens before the action.** An impatient ghost closes the tab instead of performing the click it had already chosen.
+- **Quitting requires still being stuck.** In an earlier version, a ghost could be forced to quit on the step right after it had solved a problem, because its frustration had not yet cooled down. A re-run exposed four such false quits. A step now counts toward quitting only if the ghost reported an obstacle on it. I confirmed that all six forced quits in the first run occurred while the ghost was still stuck, so its results were unaffected. The affected re-run is archived and excluded from the results.
+
+## Reproducing the results
+
+Requires Python 3.11 or later and an Anthropic API key.
+
+```powershell
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python -m playwright install chromium
+copy .env.example .env    # then add your API key to .env
+```
+
+| Command | Purpose |
+|---|---|
+| `python run_experiment.py --analyze` | Runs the full 30-session experiment and prints the analysis (about $1.50 and 13 minutes; asks before spending) |
+| `streamlit run app.py` | Opens the dashboard with the three published experiments |
+| `python run_one.py --persona margaret --variant B` | Runs a single session, printed step by step |
+| `python -m ghost.sensitivity` | Replays the headline run under the 48 alternative rulebooks |
+| `python tests/smoke_site.py` | Scripted check that both variants work and all four flaws are present |
+
+The saved results can be browsed in the dashboard without an API key; running new sessions requires one.
+
+## Repository structure
 
 ```
-app.py                 Streamlit dashboard
-run_one.py             one ghost, one site (CLI)
-run_experiment.py      persona × variant × N experiment runner (+ --analyze)
-analyze.py             experiment report (CLI)
-serve_site.py          local server for both variants
-config.py              all settings (reads .env)
-personas.json          the 5 personas (editable)
-ground_truth.json      the planted flaws + success criteria
-ui/                    dashboard styles (swiss.css), the session player and the Overview replay
-scripts/build_demo.py  rebuilds the Overview replay from two recorded runs
-assets/                logo, icon and the replay's data
-campuseats-fixed/      standalone copy of the store with the flaws fixed (static, no server needed)
-ghost/
-  observer.py          screenshot + numbered element extraction
-  brain.py             Claude prompt + tools (and a free mock brain)
-  agent.py             the observe → decide → act → log loop, guardrails, frustration model
-  analysis.py          metrics, funnel, stats, usability score, LLM issue extraction
-  sensitivity.py       replays logged sessions under 48 alternative frustration rulebooks
-site/
-  shared/              menu, prices, cart logic, styles (identical for A and B)
-  variant_a/           clean UI
-  variant_b/           flawed UI (each flaw has a comment)
-tests/smoke_site.py    scripted check of both variants
-runs/                  every run's JSON + screenshots, experiments/ manifests and reports
+app.py                 dashboard (Streamlit)
+run_one.py             one ghost, one session
+run_experiment.py      persona × variant × repetition experiment runner
+analyze.py             experiment report
+personas.json          the five personas and their research grounding
+ground_truth.json      the planted flaws and success criteria
+ghost/                 observation, decision, action loop, frustration model, analysis, sensitivity
+site/                  the CampusEats test store (shared code, variant A, variant B)
+campuseats-fixed/      a standalone copy of the store with the flaws fixed
+runs/                  the logged sessions and reports for the three published experiments
+ui/, assets/           dashboard styles, session player and replay
 ```
+
+## References
+
+- Baymard Institute. *Cart & Checkout Abandonment Rate Statistics.* https://baymard.com/blog/cart-abandonment-rate
+- Contentsquare. *Shopping Cart Abandonment Rate Statistics.* https://contentsquare.com/blog/shopping-cart-abandonment-rate-statistics/
+- Nielsen, J. (2006). *Quantitative Studies: How Many Users to Test?* Nielsen Norman Group.
+- Nielsen, J., & Landauer, T. K. (1993). A mathematical model of the finding of usability problems. *Proceedings of INTERCHI '93*, 206–213.
+- Nielsen Norman Group. *Jakob's Law of Internet User Experience.* https://www.nngroup.com/videos/jakobs-law-internet-ux/
+- Oulasvirta, A., Tamminen, S., Roto, V., & Kuorelahti, J. (2005). Interaction in 4-second bursts: The fragmented nature of attentional resources in mobile HCI. *Proceedings of CHI 2005*, 919–928.
+- Pew Research Center (2017). *Barriers to Adoption and Attitudes Towards Technology.* https://www.pewresearch.org/internet/2017/05/17/barriers-to-adoption-and-attitudes-towards-technology/
+- Yang, J., Zhang, H., Li, F., Zou, X., Li, C., & Gao, J. (2023). Set-of-Mark Prompting Unleashes Extraordinary Visual Grounding in GPT-4V. arXiv:2310.11441.
