@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CampusEats – Checkout</title>
+  <link rel="stylesheet" href="/shared/style.css">
+</head>
+<body data-page="checkout">
+  <div id="header"></div>
+  <main>
+    <h1>Checkout</h1>
+    <!-- Variant A: 4 fields, all required ones marked with *, errors appear
+         right under the field that's wrong. -->
+    <form class="checkout-form" id="form" novalidate>
+      <div class="order-summary" id="summary"></div>
+      <p class="muted"><span class="req">*</span> Required</p>
+      <div class="field" data-for="name">
+        <label for="name">Full name <span class="req">*</span></label>
+        <input id="name" autocomplete="off" placeholder="e.g. Test User">
+      </div>
+      <div class="field" data-for="email">
+        <label for="email">Email <span class="req">*</span></label>
+        <input id="email" type="email" autocomplete="off" placeholder="you@school.edu">
+      </div>
+      <div class="field" data-for="card">
+        <label for="card">Card number <span class="req">*</span></label>
+        <input id="card" inputmode="numeric" autocomplete="off" placeholder="Test card: 4242 4242 4242 4242">
+      </div>
+      <div class="field" data-for="pickup">
+        <label for="pickup">Pickup location <span class="req">*</span></label>
+        <select id="pickup">
+          <option value="">Choose a pickup spot…</option>
+          <option>Student Union</option>
+          <option>Library Café</option>
+          <option>North Dorms</option>
+        </select>
+      </div>
+      <button class="btn" id="place-order" type="submit" style="width:100%">Place order</button>
+    </form>
+  </main>
+  <div id="footer"></div>
+  <script src="/shared/store.js"></script>
+  <script src="layout.js"></script>
+  <script>
+    if (!getCart().length) location.href = "cart.html";
+    const t = cartTotals();
+    document.getElementById("summary").innerHTML = `${cartCount()} item(s) · Total <strong>${money(t.total)}</strong>`;
+    document.getElementById("place-order").textContent = "Place order · " + money(t.total);
+
+    const rules = {
+      name: (v) => v.trim().length > 1 || "Please enter your name.",
+      email: (v) => /.+@.+\..+/.test(v) || "Please enter a valid email address.",
+      card: (v) => /^\d{13,19}$/.test(v.replace(/\s/g, "")) || "Please enter a card number (use the test card 4242 4242 4242 4242).",
+      pickup: (v) => v !== "" || "Please choose a pickup location.",
+    };
+    document.getElementById("form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      let ok = true;
+      for (const [id, rule] of Object.entries(rules)) {
+        const wrap = document.querySelector(`[data-for="${id}"]`);
+        wrap.querySelector(".error")?.remove();
+        const res = rule(document.getElementById(id).value);
+        wrap.classList.toggle("invalid", res !== true);
+        if (res !== true) {
+          ok = false;
+          wrap.insertAdjacentHTML("beforeend", `<div class="error">${res}</div>`);
+        }
+      }
+      if (ok) {
+        placeOrder({ name: document.getElementById("name").value });
+        location.href = "confirmation.html";
+      }
+    });
+  </script>
+</body>
+</html>

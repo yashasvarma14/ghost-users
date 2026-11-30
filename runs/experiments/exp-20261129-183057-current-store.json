@@ -1,0 +1,297 @@
+{
+  "experiment_id": "exp-20261129-183057-current-store",
+  "name": "current-store",
+  "goal": "Order one burrito and check out for under $15.",
+  "model": "claude-sonnet-5-5",
+  "started_at": "2026-11-29T18:30:57",
+  "personas": [
+    "jordan",
+    "margaret",
+    "priya",
+    "dave",
+    "alex"
+  ],
+  "variants": [
+    "A",
+    "B"
+  ],
+  "n_per_cell": 3,
+  "planned_runs": {
+    "A": 15,
+    "B": 15
+  },
+  "runs": [
+    {
+      "run_id": "20261129-183057-248_dave_A",
+      "variant": "A",
+      "status": "success",
+      "num_steps": 8,
+      "duration_s": 25.6,
+      "cost_usd": 0.0416,
+      "persona": "dave"
+    },
+    {
+      "run_id": "20261129-183122-941_priya_A",
+      "variant": "A",
+      "status": "success",
+      "num_steps": 7,
+      "duration_s": 24.4,
+      "cost_usd": 0.0515,
+      "persona": "priya"
+    },
+    {
+      "run_id": "20261129-183147-348_margaret_B",
+      "variant": "B",
+      "status": "gave_up",
+      "num_steps": 5,
+      "duration_s": 21.1,
+      "cost_usd": 0.0391,
+      "persona": "margaret"
+    },
+    {
+      "run_id": "20261129-183208-492_alex_A",
+      "variant": "A",
+      "status": "success",
+      "num_steps": 7,
+      "duration_s": 24.1,
+      "cost_usd": 0.051,
+      "persona": "alex"
+    },
+    {
+      "run_id": "20261129-183232-625_dave_B",
+      "variant": "B",
+      "status": "gave_up",
+      "num_steps": 5,
+      "duration_s": 19.1,
+      "cost_usd": 0.0201,
+      "persona": "dave"
+    },
+    {
+      "run_id": "20261129-183251-712_margaret_A",
+      "variant": "A",
+      "status": "success",
+      "num_steps": 7,
+      "duration_s": 25.2,
+      "cost_usd": 0.0453,
+      "persona": "margaret"
+    },
+    {
+      "run_id": "20261129-183316-937_jordan_B",
+      "variant": "B",
+      "status": "gave_up",
+      "num_steps": 6,
+      "duration_s": 19.2,
+      "cost_usd": 0.0312,
+      "persona": "jordan"
+    },
+    {
+      "run_id": "20261129-183336-154_priya_A",
+      "variant": "A",
+      "status": "success",
+      "num_steps": 7,
+      "duration_s": 23.7,
+      "cost_usd": 0.0437,
+      "persona": "priya"
+    },
+    {
+      "run_id": "20261129-183359-862_margaret_B",
+      "variant": "B",
+      "status": "success",
+      "num_steps": 10,
+      "duration_s": 43.1,
+      "cost_usd": 0.0718,
+      "persona": "margaret"
+    },
+    {
+      "run_id": "20261129-183442-975_priya_B",
+      "variant": "B",
+      "status": "success",
+      "num_steps": 9,
+      "duration_s": 32.5,
+      "cost_usd": 0.0617,
+      "persona": "priya"
+    },
+    {
+      "run_id": "20261129-183515-448_margaret_B",
+      "variant": "B",
+      "status": "success",
+      "num_steps": 9,
+      "duration_s": 34.6,
+      "cost_usd": 0.0633,
+      "persona": "margaret"
+    },
+    {
+      "run_id": "20261129-183550-067_alex_A",
+      "variant": "A",
+      "status": "success",
+      "num_steps": 7,
+      "duration_s": 27.8,
+      "cost_usd": 0.0433,
+      "persona": "alex"
+    },
+    {
+      "run_id": "20261129-183617-894_alex_B",
+      "variant": "B",
+      "status": "success",
+      "num_steps": 9,
+      "duration_s": 34.0,
+      "cost_usd": 0.0617,
+      "persona": "alex"
+    },
+    {
+      "run_id": "20261129-183651-907_dave_B",
+      "variant": "B",
+      "status": "gave_up",
+      "num_steps": 5,
+      "duration_s": 16.8,
+      "cost_usd": 0.02,
+      "persona": "dave"
+    },
+    {
+      "run_id": "20261129-183708-678_priya_B",
+      "variant": "B",
+      "status": "success",
+      "num_steps": 9,
+      "duration_s": 33.2,
+      "cost_usd": 0.0617,
+      "persona": "priya"
+    },
+    {
+      "run_id": "20261129-183741-846_alex_B",
+      "variant": "B",
+      "status": "success",
+      "num_steps": 9,
+      "duration_s": 35.3,
+      "cost_usd": 0.062,
+      "persona": "alex"
+    },
+    {
+      "run_id": "20261129-183817-157_jordan_A",
+      "variant": "A",
+      "status": "success",
+      "num_steps": 8,
+      "duration_s": 25.3,
+      "cost_usd": 0.0337,
+      "persona": "jordan"
+    },
+    {
+      "run_id": "20261129-183842-418_priya_A",
+      "variant": "A",
+      "status": "success",
+      "num_steps": 7,
+      "duration_s": 22.5,
+      "cost_usd": 0.044,
+      "persona": "priya"
+    },
+    {
+      "run_id": "20261129-183904-916_dave_A",
+      "variant": "A",
+      "status": "success",
+      "num_steps": 8,
+      "duration_s": 24.4,
+      "cost_usd": 0.034,
+      "persona": "dave"
+    },
+    {
+      "run_id": "20261129-183929-305_jordan_A",
+      "variant": "A",
+      "status": "success",
+      "num_steps": 8,
+      "duration_s": 29.5,
+      "cost_usd": 0.0338,
+      "persona": "jordan"
+    },
+    {
+      "run_id": "20261129-183958-824_priya_B",
+      "variant": "B",
+      "status": "gave_up",
+      "num_steps": 8,
+      "duration_s": 32.2,
+      "cost_usd": 0.0542,
+      "persona": "priya"
+    },
+    {
+      "run_id": "20261129-184031-023_alex_B",
+      "variant": "B",
+      "status": "success",
+      "num_steps": 9,
+      "duration_s": 34.7,
+      "cost_usd": 0.0615,
+      "persona": "alex"
+    },
+    {
+      "run_id": "20261129-184105-704_jordan_B",
+      "variant": "B",
+      "status": "gave_up",
+      "num_steps": 5,
+      "duration_s": 19.3,
+      "cost_usd": 0.0203,
+      "persona": "jordan"
+    },
+    {
+      "run_id": "20261129-184124-958_alex_A",
+      "variant": "A",
+      "status": "success",
+      "num_steps": 7,
+      "duration_s": 23.1,
+      "cost_usd": 0.0433,
+      "persona": "alex"
+    },
+    {
+      "run_id": "20261129-184148-081_margaret_A",
+      "variant": "A",
+      "status": "success",
+      "num_steps": 7,
+      "duration_s": 24.1,
+      "cost_usd": 0.053,
+      "persona": "margaret"
+    },
+    {
+      "run_id": "20261129-184212-222_margaret_A",
+      "variant": "A",
+      "status": "success",
+      "num_steps": 7,
+      "duration_s": 25.4,
+      "cost_usd": 0.045,
+      "persona": "margaret"
+    },
+    {
+      "run_id": "20261129-184237-600_dave_B",
+      "variant": "B",
+      "status": "gave_up",
+      "num_steps": 5,
+      "duration_s": 19.1,
+      "cost_usd": 0.0201,
+      "persona": "dave"
+    },
+    {
+      "run_id": "20261129-184256-712_jordan_A",
+      "variant": "A",
+      "status": "success",
+      "num_steps": 8,
+      "duration_s": 26.3,
+      "cost_usd": 0.0337,
+      "persona": "jordan"
+    },
+    {
+      "run_id": "20261129-184323-008_jordan_B",
+      "variant": "B",
+      "status": "gave_up",
+      "num_steps": 5,
+      "duration_s": 17.3,
+      "cost_usd": 0.0197,
+      "persona": "jordan"
+    },
+    {
+      "run_id": "20261129-184340-268_dave_A",
+      "variant": "A",
+      "status": "success",
+      "num_steps": 8,
+      "duration_s": 24.1,
+      "cost_usd": 0.0337,
+      "persona": "dave"
+    }
+  ],
+  "errors": [],
+  "finished_at": "2026-11-29T18:44:04"
+}

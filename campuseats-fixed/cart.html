@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CampusEats – Your cart</title>
+  <link rel="stylesheet" href="shared/style.css">
+</head>
+<body data-page="cart">
+  <div id="header"></div>
+  <main>
+    <h1>Your cart</h1>
+    <div id="cart"></div>
+    
+    <div class="actions" style="justify-content:flex-end">
+      <a class="btn secondary" id="continue-btn" href="index.html">Continue shopping</a>
+      <a class="btn" id="proceed-btn" href="checkout.html">Go to checkout</a>
+    </div>
+  </main>
+  <div id="footer"></div>
+  <script src="shared/store.js"></script>
+  <script src="layout.js"></script>
+  <script>
+    const box = document.getElementById("cart");
+    const draw = () => renderCartTable(box);
+    draw();
+    document.addEventListener("cart-changed", draw);
+  </script>
+</body>
+</html>

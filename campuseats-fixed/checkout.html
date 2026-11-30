@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CampusEats – Checkout</title>
+  <link rel="stylesheet" href="shared/style.css">
+  <style>
+    .submit-wrap { margin-top: 10px; }
+  </style>
+</head>
+<body data-page="checkout">
+  <div id="header"></div>
+  <main>
+    <h1>Checkout</h1>
+    
+    <form class="checkout-form" id="form" novalidate>
+      <div class="order-summary" id="summary"></div>
+      <div id="form-error"></div>
+      <div class="row">
+        <div class="field"><label for="first">First name <span class="req">*</span></label><input id="first" autocomplete="off"></div>
+        <div class="field"><label for="last">Last name <span class="req">*</span></label><input id="last" autocomplete="off"></div>
+      </div>
+      <div class="field"><label for="email">Email <span class="req">*</span></label><input id="email" type="email" autocomplete="off"></div>
+      <div class="field"><label for="phone">Phone</label><input id="phone" type="tel" autocomplete="off"></div>
+      <div class="field"><label for="street">Street address <span class="req">*</span></label><input id="street" autocomplete="off"></div>
+      <div class="row">
+        <div class="field"><label for="city">City <span class="req">*</span></label><input id="city" autocomplete="off"></div>
+        <div class="field"><label for="zip">ZIP code <span class="req">*</span></label><input id="zip" autocomplete="off"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label for="card">Card number <span class="req">*</span></label><input id="card" inputmode="numeric" autocomplete="off" placeholder="Test card: 4242 4242 4242 4242"></div>
+        <div class="field"><label for="exp">Expiry (MM/YY) <span class="req">*</span></label><input id="exp" autocomplete="off" placeholder="MM/YY"></div>
+        <div class="field"><label for="cvc">CVC <span class="req">*</span></label><input id="cvc" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="123"></div>
+      </div>
+      <div class="submit-wrap">
+        <button class="btn" id="place-order" type="submit" style="width:100%">Place order</button>
+      </div>
+    </form>
+  </main>
+  <div id="footer"></div>
+  <script src="shared/store.js"></script>
+  <script src="layout.js"></script>
+  <script>
+    if (!getCart().length) location.href = "cart.html";
+    const t = cartTotals();
+    document.getElementById("summary").innerHTML = `${cartCount()} item(s) · Total <strong>${money(t.total)}</strong>`;
+    document.getElementById("place-order").textContent = "Place order · " + money(t.total);
+
+    const required = ["first", "last", "email", "phone", "street", "city", "zip", "card", "exp", "cvc"];
+    document.getElementById("form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const missing = required.filter((id) => document.getElementById(id).value.trim() === "");
+      const cardOk = /^\d{13,19}$/.test(document.getElementById("card").value.replace(/\s/g, ""));
+      const emailOk = /.+@.+\..+/.test(document.getElementById("email").value);
+      if (missing.length || !cardOk || !emailOk) {
+        
+        document.getElementById("form-error").innerHTML =
+          '<div class="notice error">There was a problem with your order. Please review the form and try again.</div>';
+        window.scrollTo(0, 0);
+        return;
+      }
+      placeOrder({ name: document.getElementById("first").value + " " + document.getElementById("last").value });
+      location.href = "confirmation.html";
+    });
+  </script>
+</body>
+</html>

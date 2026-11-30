@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CampusEats – Your cart</title>
+  <link rel="stylesheet" href="/shared/style.css">
+</head>
+<body data-page="cart">
+  <div id="header"></div>
+  <main>
+    <h1>Your cart</h1>
+    <div id="cart"></div>
+    <!-- Variant A: one primary action with an unambiguous label, and a clearly
+         secondary "keep browsing" link. -->
+    <div class="actions">
+      <a href="index.html">← Keep browsing the menu</a>
+      <a class="btn" id="checkout-btn" href="checkout.html">Checkout →</a>
+    </div>
+  </main>
+  <div id="footer"></div>
+  <script src="/shared/store.js"></script>
+  <script src="layout.js"></script>
+  <script>
+    const box = document.getElementById("cart");
+    const draw = () => {
+      renderCartTable(box);
+      document.getElementById("checkout-btn").style.display = getCart().length ? "" : "none";
+    };
+    draw();
+    document.addEventListener("cart-changed", draw);
+  </script>
+</body>
+</html>

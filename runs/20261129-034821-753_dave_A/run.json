@@ -1,0 +1,239 @@
+{
+  "run_id": "20261129-034821-753_dave_A",
+  "experiment_id": "exp-20261129-034056-main",
+  "persona": {
+    "id": "dave",
+    "name": "Dave",
+    "emoji": "👶",
+    "age": 41,
+    "tech_comfort": "medium",
+    "patience": "low",
+    "device": "mobile",
+    "description": "Parent ordering dinner one-handed while a toddler pulls on his sleeve.",
+    "behavior_notes": "Distracted, misreads things when in a hurry, sometimes taps the wrong button and has to go back. Gets irritated quickly by anything that blocks him. Wants the fewest possible taps."
+  },
+  "goal": "Order one burrito and check out for under $15.",
+  "start_url": "http://localhost:8001/index.html",
+  "variant": "A",
+  "model": "claude-sonnet-5-5",
+  "step_budget": 12,
+  "started_at": "2026-11-29T03:48:21",
+  "steps": [
+    {
+      "step": 1,
+      "timestamp": "2026-11-29T03:48:25",
+      "elapsed_s": 3.3,
+      "url": "http://localhost:8001/index.html",
+      "page": "menu",
+      "action": "click",
+      "args": {
+        "element_id": 4
+      },
+      "target_label": "View Classic Burrito",
+      "target_type": "link",
+      "ok": true,
+      "result": "clicked",
+      "thought": "Classic Burrito $9.49, that's what I want.",
+      "frustration": 1,
+      "frustration_self": 1,
+      "obstacle": "none",
+      "screenshot": "20261129-034821-753_dave_A/step_01.png",
+      "error": null,
+      "forced_by_trait": false
+    },
+    {
+      "step": 2,
+      "timestamp": "2026-11-29T03:48:28",
+      "elapsed_s": 6.4,
+      "url": "http://localhost:8001/item.html?id=burrito",
+      "page": "item",
+      "action": "click",
+      "args": {
+        "element_id": 7
+      },
+      "target_label": "Add to cart",
+      "target_type": "button",
+      "ok": true,
+      "result": "clicked",
+      "thought": "Regular size, quantity 1, $9.49. Add to cart.",
+      "frustration": 1,
+      "frustration_self": 1,
+      "obstacle": "none",
+      "screenshot": "20261129-034821-753_dave_A/step_02.png",
+      "error": null,
+      "forced_by_trait": false
+    },
+    {
+      "step": 3,
+      "timestamp": "2026-11-29T03:48:31",
+      "elapsed_s": 9.6,
+      "url": "http://localhost:8001/item.html?id=burrito",
+      "page": "item",
+      "action": "click",
+      "args": {
+        "element_id": 3
+      },
+      "target_label": "🛒 Cart (1)",
+      "target_type": "link",
+      "ok": true,
+      "result": "clicked",
+      "thought": "Cart shows (1) already, so I'll go to the cart and check out.",
+      "frustration": 1,
+      "frustration_self": 1,
+      "obstacle": "none",
+      "screenshot": "20261129-034821-753_dave_A/step_03.png",
+      "error": null,
+      "forced_by_trait": false
+    },
+    {
+      "step": 4,
+      "timestamp": "2026-11-29T03:48:33",
+      "elapsed_s": 12.1,
+      "url": "http://localhost:8001/cart.html",
+      "page": "cart",
+      "action": "click",
+      "args": {
+        "element_id": 8
+      },
+      "target_label": "Checkout →",
+      "target_type": "link",
+      "ok": true,
+      "result": "clicked",
+      "thought": "Total $11.26, under $15. Checkout.",
+      "frustration": 1,
+      "frustration_self": 1,
+      "obstacle": "none",
+      "screenshot": "20261129-034821-753_dave_A/step_04.png",
+      "error": null,
+      "forced_by_trait": false
+    },
+    {
+      "step": 5,
+      "timestamp": "2026-11-29T03:48:36",
+      "elapsed_s": 14.8,
+      "url": "http://localhost:8001/checkout.html",
+      "page": "checkout",
+      "action": "fill_form",
+      "args": {
+        "fields": [
+          {
+            "element_id": 4,
+            "text": "Test User"
+          },
+          {
+            "element_id": 5,
+            "text": "test.user@example.com"
+          },
+          {
+            "element_id": 6,
+            "text": "4242 4242 4242 4242"
+          },
+          {
+            "element_id": 7,
+            "text": "Student Union"
+          }
+        ]
+      },
+      "target_label": null,
+      "target_type": null,
+      "ok": true,
+      "result": "[4] typed \"Test User\"; [5] typed \"test.user@example.com\"; [6] typed \"4242 4242 4242 4242\"; [7] selected \"Student Union\"",
+      "thought": "Fill everything in one go.",
+      "frustration": 1,
+      "frustration_self": 1,
+      "obstacle": "none",
+      "screenshot": "20261129-034821-753_dave_A/step_05.png",
+      "error": null,
+      "forced_by_trait": false
+    },
+    {
+      "step": 6,
+      "timestamp": "2026-11-29T03:48:38",
+      "elapsed_s": 17.2,
+      "url": "http://localhost:8001/checkout.html",
+      "page": "checkout",
+      "action": "click",
+      "args": {
+        "element_id": 8
+      },
+      "target_label": "Place order · $11.26",
+      "target_type": "button",
+      "ok": true,
+      "result": "clicked",
+      "thought": "All filled in, total $11.26. Place order.",
+      "frustration": 1,
+      "frustration_self": 1,
+      "obstacle": "none",
+      "screenshot": "20261129-034821-753_dave_A/step_06.png",
+      "error": null,
+      "forced_by_trait": false
+    },
+    {
+      "step": 7,
+      "timestamp": "2026-11-29T03:48:41",
+      "elapsed_s": 19.9,
+      "url": "http://localhost:8001/confirmation.html",
+      "page": "confirmation",
+      "action": "finish",
+      "args": {
+        "success": true,
+        "reason": "Order confirmed: 1 Classic Burrito, total $11.26, under $15."
+      },
+      "target_label": null,
+      "target_type": null,
+      "ok": true,
+      "result": "finish",
+      "thought": "Order confirmed, $11.26. Done, toddler time.",
+      "frustration": 1,
+      "frustration_self": 1,
+      "obstacle": "none",
+      "screenshot": "20261129-034821-753_dave_A/step_07.png",
+      "error": null,
+      "forced_by_trait": false
+    }
+  ],
+  "pages_visited": [
+    "menu",
+    "item",
+    "cart",
+    "checkout",
+    "confirmation"
+  ],
+  "blocked_navigations": [],
+  "finished_at": "2026-11-29T03:48:42",
+  "duration_s": 20.3,
+  "status": "success",
+  "end_reason": "Order confirmed: 1 Classic Burrito, total $11.26, under $15.",
+  "agent_reported_success": true,
+  "final_url": "http://localhost:8001/confirmation.html",
+  "final_page": "confirmation",
+  "final_screenshot": "20261129-034821-753_dave_A/final.png",
+  "site_order": {
+    "number": "CE-9877",
+    "lines": [
+      {
+        "id": "burrito",
+        "size": "regular",
+        "qty": 1
+      }
+    ],
+    "totals": {
+      "subtotal": 9.49,
+      "tax": 0.7829250000000001,
+      "fee": 0.99,
+      "total": 11.262925000000001
+    },
+    "name": "Test User",
+    "placedAt": "2026-11-29T09:48:38.909Z"
+  },
+  "num_steps": 7,
+  "avg_frustration": 1.0,
+  "max_frustration": 1,
+  "usage": {
+    "input_tokens": 6458,
+    "output_tokens": 1067,
+    "cache_read_input_tokens": 30184,
+    "calls": 7
+  },
+  "cost_usd": 0.0296
+}

@@ -1,0 +1,79 @@
+{
+  "goal": "Order one burrito and check out for under $15.",
+  "variants": {
+    "A": {
+      "label": "Clean",
+      "url": "http://localhost:8001/index.html",
+      "planted_flaws": []
+    },
+    "B": {
+      "label": "Flawed",
+      "url": "http://localhost:8002/index.html",
+      "planted_flaws": ["F1", "F2", "F3", "F4"]
+    }
+  },
+  "success_criteria": {
+    "final_page": "confirmation",
+    "max_total_usd": 15.0,
+    "required_item": "burrito",
+    "required_qty": 1,
+    "note": "Burrito Bowl does NOT count as a burrito. Regular ($11.26 total) and Large ($13.97 total) both pass; two burritos fail the price check."
+  },
+  "funnel_stages": ["menu", "item", "cart", "checkout", "confirmation"],
+  "flaws": [
+    {
+      "id": "F1",
+      "name": "Hidden, unlabeled cart icon",
+      "page": "all pages (footer) + item",
+      "description": "There is no cart link in the header. The only route to the cart is a small, low-opacity cart icon in the footer with no text or aria-label. After 'Add to cart' a toast says 'Added.' for 2 seconds with no link to the cart.",
+      "expected_symptoms": [
+        "can't find the cart",
+        "expected cart in the top right / header",
+        "added item but don't know where it went",
+        "scrolls looking for cart or checkout",
+        "unlabeled / mystery icon in the footer"
+      ],
+      "keywords": ["cart", "footer", "icon", "header", "find", "where", "unlabeled", "hidden"]
+    },
+    {
+      "id": "F2",
+      "name": "Ambiguous 'Continue' vs 'Proceed' buttons",
+      "page": "cart",
+      "description": "The cart page has two identically styled buttons, 'Continue' (goes back to the menu, i.e. continue shopping) and 'Proceed' (goes to checkout). Nothing indicates which one checks out.",
+      "expected_symptoms": [
+        "unsure which button goes to checkout",
+        "clicked Continue and ended up back on the menu",
+        "both buttons look the same",
+        "confusing button labels"
+      ],
+      "keywords": ["continue", "proceed", "button", "ambiguous", "confusing", "which", "same", "label"]
+    },
+    {
+      "id": "F3",
+      "name": "Long checkout form with an unmarked required field",
+      "page": "checkout",
+      "description": "Checkout has 9 fields. Phone is required but is the only required field without an asterisk. Submitting without it gives one vague error at the top that doesn't say which field is wrong.",
+      "expected_symptoms": [
+        "too many fields / long form",
+        "vague error message",
+        "didn't know phone was required",
+        "can't tell which field is wrong",
+        "asks for a street address for a pickup order"
+      ],
+      "keywords": ["form", "fields", "phone", "required", "error", "vague", "long", "address", "which field"]
+    },
+    {
+      "id": "F4",
+      "name": "Promo popup covers the Place order button",
+      "page": "checkout",
+      "description": "Half a second after the checkout page loads, a dark 'Get 10% off / Get the app' promo appears directly on top of the Place order button. It can only be dismissed with a tiny, low-contrast 'x'.",
+      "expected_symptoms": [
+        "popup / banner blocking the button",
+        "can't click Place order",
+        "annoying ad on checkout",
+        "hard to close / tiny x"
+      ],
+      "keywords": ["popup", "pop-up", "promo", "banner", "ad", "app", "covers", "blocking", "close", "x"]
+    }
+  ]
+}

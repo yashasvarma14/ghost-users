@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="40" viewBox="0 0 220 40">
+  <rect x="2" y="4" width="32" height="32" fill="#0a0a0a"/>
+  <path d="M18 11c-5 0-8.5 3.6-8.5 8.6V29l2.8-2 2.8 2 2.9-2 2.9 2 2.8-2 2.8 2v-9.4C26.5 14.6 23 11 18 11z" fill="none" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="15" cy="19.5" r="1.6" fill="#ffffff"/><circle cx="21" cy="19.5" r="1.6" fill="#5b2bff"/>
+  <text x="44" y="27" font-family="Archivo, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="800" letter-spacing="0.5" fill="#0a0a0a">GHOST USERS</text>
+</svg>

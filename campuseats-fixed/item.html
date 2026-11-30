@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CampusEats – Item</title>
+  <link rel="stylesheet" href="shared/style.css">
+</head>
+<body data-page="item">
+  <div id="header"></div>
+  <main>
+    <p><a class="back" href="index.html">← Back to menu</a></p>
+    <div id="item"></div>
+  </main>
+  <div id="footer"></div>
+  <script src="shared/store.js"></script>
+  <script src="layout.js"></script>
+  <script>
+    const id = new URLSearchParams(location.search).get("id");
+    const item = findItem(id) || MENU[0];
+    document.title = "CampusEats – " + item.name;
+    document.getElementById("item").innerHTML = `
+      <div class="item-detail">
+        ${tileHtml(item)}
+        <div class="info">
+          <div class="eyebrow">${item.category}</div>
+          <h1>${item.name}</h1>
+          <div class="muted">${item.desc}</div>
+          <div class="price">${money(item.price)}</div>
+          <div class="row">
+            <div class="field">
+              <label for="size">Size</label>
+              <select id="size">
+                ${Object.entries(SIZES).map(([k, s]) => `<option value="${k}">${s.label}</option>`).join("")}
+              </select>
+            </div>
+            <div class="field">
+              <label for="qty">Quantity</label>
+              <select id="qty"><option>1</option><option>2</option><option>3</option></select>
+            </div>
+          </div>
+          <div><button class="btn" id="add-btn">Add to cart</button></div>
+          <div id="added"></div>
+        </div>
+      </div>`;
+    document.getElementById("add-btn").addEventListener("click", () => {
+      addToCart(item.id, document.getElementById("size").value, parseInt(document.getElementById("qty").value, 10));
+      const c = document.getElementById("header-cart-count");
+      if (c) c.textContent = cartCount();
+      document.getElementById("added").innerHTML =
+        `<div class="notice success">✓ Added to cart. <a href="cart.html">View cart</a></div>`;
+    });
+  </script>
+</body>
+</html>

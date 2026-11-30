@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CampusEats – Menu</title>
+  <link rel="stylesheet" href="shared/style.css">
+</head>
+
+<body data-page="menu">
+  <div id="header"></div>
+  <main>
+    <div class="eyebrow">Today's menu</div>
+    <h1>Order ahead. Pick up on campus.</h1>
+    <p class="lede">Fresh, made to order, and ready in about 15 minutes.</p>
+    <div class="menu-grid" id="menu"></div>
+  </main>
+  <div id="footer"></div>
+  <script src="shared/store.js"></script>
+  <script src="layout.js"></script>
+  <script>
+    document.getElementById("menu").innerHTML = MENU.map((m) => `
+      <div class="card">
+        ${tileHtml(m)}
+        <div class="body">
+          <div class="name">${m.name}</div>
+          <div class="muted">${m.desc}</div>
+          <div class="row-between">
+            <span class="price">${money(m.price)}</span>
+            
+            <a class="btn small" href="item.html?id=${m.id}" aria-label="View ${m.name}">View item</a>
+          </div>
+        </div>
+      </div>`).join("");
+  </script>
+</body>
+</html>

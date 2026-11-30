@@ -1,0 +1,135 @@
+{
+  "run_id": "20261129-035203-670_jordan_B",
+  "experiment_id": "exp-20261129-034056-main",
+  "persona": {
+    "id": "jordan",
+    "name": "Jordan",
+    "emoji": "🏃",
+    "age": 20,
+    "tech_comfort": "high",
+    "patience": "low",
+    "device": "mobile",
+    "description": "Sophomore grabbing lunch between classes on their phone. Has 5 minutes.",
+    "behavior_notes": "Skims, never reads paragraphs. Taps the first big button that looks right. Hates popups and long forms. Will not scroll far looking for something that should be obvious."
+  },
+  "goal": "Order one burrito and check out for under $15.",
+  "start_url": "http://localhost:8002/index.html",
+  "variant": "B",
+  "model": "claude-sonnet-5-5",
+  "step_budget": 12,
+  "started_at": "2026-11-29T03:52:03",
+  "steps": [
+    {
+      "step": 1,
+      "timestamp": "2026-11-29T03:52:06",
+      "elapsed_s": 3.1,
+      "url": "http://localhost:8002/index.html",
+      "page": "menu",
+      "action": "click",
+      "args": {
+        "element_id": 3
+      },
+      "target_label": "View Classic Burrito",
+      "target_type": "link",
+      "ok": true,
+      "result": "clicked",
+      "thought": "Classic Burrito $9.49, under $15. Tap it.",
+      "frustration": 1,
+      "frustration_self": 1,
+      "obstacle": "none",
+      "screenshot": "20261129-035203-670_jordan_B/step_01.png",
+      "error": null,
+      "forced_by_trait": false
+    },
+    {
+      "step": 2,
+      "timestamp": "2026-11-29T03:52:09",
+      "elapsed_s": 5.9,
+      "url": "http://localhost:8002/item.html?id=burrito",
+      "page": "item",
+      "action": "click",
+      "args": {
+        "element_id": 6
+      },
+      "target_label": "Add to cart",
+      "target_type": "button",
+      "ok": true,
+      "result": "clicked",
+      "thought": "Regular $9.49 is fine. Add to cart.",
+      "frustration": 1,
+      "frustration_self": 1,
+      "obstacle": "none",
+      "screenshot": "20261129-035203-670_jordan_B/step_02.png",
+      "error": null,
+      "forced_by_trait": false
+    },
+    {
+      "step": 3,
+      "timestamp": "2026-11-29T03:52:12",
+      "elapsed_s": 9.2,
+      "url": "http://localhost:8002/item.html?id=burrito",
+      "page": "item",
+      "action": "scroll",
+      "args": {
+        "direction": "down"
+      },
+      "target_label": null,
+      "target_type": null,
+      "ok": true,
+      "result": "scrolled down",
+      "thought": "Did it add? No cart icon visible up top. Scroll to look for cart/checkout.",
+      "frustration": 3,
+      "frustration_self": 2,
+      "obstacle": "couldnt_find",
+      "screenshot": "20261129-035203-670_jordan_B/step_03.png",
+      "error": null,
+      "forced_by_trait": false
+    },
+    {
+      "step": 4,
+      "timestamp": "2026-11-29T03:52:15",
+      "elapsed_s": 12.3,
+      "url": "http://localhost:8002/item.html?id=burrito",
+      "page": "item",
+      "action": "give_up",
+      "args": {
+        "reason": "rage quit: frustration hit 5 (low patience), instead of: click ''"
+      },
+      "target_label": "",
+      "target_type": "link",
+      "ok": true,
+      "result": "give_up",
+      "thought": "Tiny cart icon in the footer with no label. Guessing that's the cart.",
+      "frustration": 5,
+      "frustration_self": 3,
+      "obstacle": "unclear_label",
+      "screenshot": "20261129-035203-670_jordan_B/step_04.png",
+      "error": null,
+      "forced_by_trait": true
+    }
+  ],
+  "pages_visited": [
+    "menu",
+    "item"
+  ],
+  "blocked_navigations": [],
+  "finished_at": "2026-11-29T03:52:16",
+  "duration_s": 12.7,
+  "status": "gave_up",
+  "end_reason": "rage quit: frustration hit 5 (low patience), instead of: click ''",
+  "agent_reported_success": null,
+  "final_url": "http://localhost:8002/item.html?id=burrito",
+  "final_page": "item",
+  "final_screenshot": "20261129-035203-670_jordan_B/final.png",
+  "site_order": null,
+  "num_steps": 4,
+  "avg_frustration": 2.5,
+  "max_frustration": 5,
+  "usage": {
+    "input_tokens": 2986,
+    "output_tokens": 556,
+    "cache_read_input_tokens": 17280,
+    "calls": 4
+  },
+  "cost_usd": 0.015
+}

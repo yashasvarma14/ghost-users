@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CampusEats – Checkout</title>
+  <link rel="stylesheet" href="/shared/style.css">
+  <style>
+    /* F4 popup styling. It's absolutely positioned over the submit button's
+       wrapper, so it covers the button no matter how the page scrolls or how
+       wide the screen is. */
+    /* Anchored to the bottom of the button and only slightly taller than it,
+       so it covers the button but NOT the card/expiry fields above (I only
+       want one flaw here, not an accidental second one). */
+    .submit-wrap { position: relative; margin-top: 10px; }
+    .promo {
+      position: absolute; left: -6px; right: -6px; bottom: -18px; z-index: 50;
+      background: #1b1a17; color: #f6f3ee; border-radius: 12px; padding: 8px 14px;
+      display: none; align-items: center; justify-content: space-between; gap: 10px;
+      box-shadow: 0 6px 20px rgba(0,0,0,.25);
+    }
+    .promo.show { display: flex; }
+    .promo strong { font-size: 16px; }
+    .promo .get-app { background: #f6f3ee; color: #1b1a17; border: none; border-radius: 6px; padding: 8px 12px; font-weight: 700; cursor: pointer; }
+    /* The close "x" is tiny and low-contrast on purpose. */
+    .promo .close-x {
+      position: absolute; top: 3px; right: 6px; background: none; border: none;
+      color: rgba(255,255,255,.45); font-size: 12px; cursor: pointer; padding: 2px;
+    }
+  </style>
+</head>
+<body data-page="checkout">
+  <div id="header"></div>
+  <main>
+    <h1>Checkout</h1>
+    <!-- PLANTED FLAW F3: 9 fields. Every required field has a * EXCEPT phone,
+         which is still required. When it's missing you get one vague error at the
+         top that doesn't say which field is the problem. -->
+    <form class="checkout-form" id="form" novalidate>
+      <div class="order-summary" id="summary"></div>
+      <div id="form-error"></div>
+      <div class="row">
+        <div class="field"><label for="first">First name <span class="req">*</span></label><input id="first" autocomplete="off"></div>
+        <div class="field"><label for="last">Last name <span class="req">*</span></label><input id="last" autocomplete="off"></div>
+      </div>
+      <div class="field"><label for="email">Email <span class="req">*</span></label><input id="email" type="email" autocomplete="off"></div>
+      <div class="field"><label for="phone">Phone</label><input id="phone" type="tel" autocomplete="off"></div>
+      <div class="field"><label for="street">Street address <span class="req">*</span></label><input id="street" autocomplete="off"></div>
+      <div class="row">
+        <div class="field"><label for="city">City <span class="req">*</span></label><input id="city" autocomplete="off"></div>
+        <div class="field"><label for="zip">ZIP code <span class="req">*</span></label><input id="zip" autocomplete="off"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label for="card">Card number <span class="req">*</span></label><input id="card" inputmode="numeric" autocomplete="off" placeholder="Test card: 4242 4242 4242 4242"></div>
+        <div class="field"><label for="exp">Expiry (MM/YY) <span class="req">*</span></label><input id="exp" autocomplete="off" placeholder="MM/YY"></div>
+      </div>
+      <div class="submit-wrap">
+        <button class="btn" id="place-order" type="submit" style="width:100%">Place order</button>
+        <!-- PLANTED FLAW F4: promo popup that sits right on top of the
+             Place order button shortly after the page loads. -->
+        <div class="promo" id="promo" role="dialog">
+          <div><strong>Get 10% off your next order</strong><br><span style="font-size:13px">Download the CampusEats app today.</span></div>
+          <button type="button" class="get-app" id="get-app">Get the app</button>
+          <button type="button" class="close-x" id="promo-close">×</button>
+        </div>
+      </div>
+    </form>
+  </main>
+  <div id="footer"></div>
+  <script src="/shared/store.js"></script>
+  <script src="layout.js"></script>
+  <script>
+    if (!getCart().length) location.href = "cart.html";
+    const t = cartTotals();
+    document.getElementById("summary").innerHTML = `${cartCount()} item(s) · Total <strong>${money(t.total)}</strong>`;
+    document.getElementById("place-order").textContent = "Place order · " + money(t.total);
+
+    // Popup shows up half a second after load - fast enough that it's always
+    // there by the time a ghost (or a human) has scrolled to the button.
+    setTimeout(() => document.getElementById("promo").classList.add("show"), 500);
+    document.getElementById("promo-close").addEventListener("click", () => document.getElementById("promo").classList.remove("show"));
+    document.getElementById("get-app").addEventListener("click", () => (document.getElementById("get-app").textContent = "Coming soon!"));
+
+    // Phone is in this list even though the label has no *. That's the flaw.
+    const required = ["first", "last", "email", "phone", "street", "city", "zip", "card", "exp"];
+    document.getElementById("form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const missing = required.filter((id) => document.getElementById(id).value.trim() === "");
+      const cardOk = /^\d{13,19}$/.test(document.getElementById("card").value.replace(/\s/g, ""));
+      const emailOk = /.+@.+\..+/.test(document.getElementById("email").value);
+      if (missing.length || !cardOk || !emailOk) {
+        // Deliberately vague: no field is highlighted, no hint which one is wrong.
+        document.getElementById("form-error").innerHTML =
+          '<div class="notice error">There was a problem with your order. Please review the form and try again.</div>';
+        window.scrollTo(0, 0);
+        return;
+      }
+      placeOrder({ name: document.getElementById("first").value + " " + document.getElementById("last").value });
+      location.href = "confirmation.html";
+    });
+  </script>
+</body>
+</html>

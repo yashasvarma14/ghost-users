@@ -1,0 +1,112 @@
+[
+  {
+    "id": "jordan",
+    "name": "Jordan",
+    "emoji": "🏃",
+    "age": 20,
+    "tech_comfort": "high",
+    "patience": "low",
+    "device": "mobile",
+    "description": "Sophomore grabbing lunch between classes on their phone. Has 5 minutes.",
+    "behavior_notes": "Skims, never reads paragraphs. Taps the first big button that looks right. Hates popups and long forms. Will not scroll far looking for something that should be obvious.",
+    "evidence": [
+      {
+        "claim": "Shoppers abandon carts more on phones: across published datasets mobile runs roughly 7–15 points above desktop.",
+        "source": "Contentsquare: cart abandonment statistics",
+        "url": "https://contentsquare.com/blog/shopping-cart-abandonment-rate-statistics/"
+      },
+      {
+        "claim": "On the move, mobile attention comes in short bursts, so friction gets less patience.",
+        "source": "Oulasvirta et al., CHI 2005: Interaction in 4-second bursts",
+        "url": "https://researchportal.helsinki.fi/en/publications/interaction-in-4-second-bursts-the-fragmented-nature-of-attention/"
+      }
+    ]
+  },
+  {
+    "id": "margaret",
+    "name": "Margaret",
+    "emoji": "👵",
+    "age": 68,
+    "tech_comfort": "low",
+    "patience": "high",
+    "device": "desktop",
+    "description": "Retired librarian ordering food online for the first time, for her grandson's visit.",
+    "behavior_notes": "Reads everything slowly and literally. Doesn't recognize icons without words. Unsure whether 'Continue' or 'Proceed' means paying. Worries about doing something wrong or being charged twice. Will keep trying politely, but gets anxious.",
+    "evidence": [
+      {
+        "claim": "Only 26% of internet users aged 65+ felt very confident using devices for online tasks; 34% had little or no confidence (2015 survey data).",
+        "source": "Pew Research Center, 2017: tech adoption among older adults",
+        "url": "https://www.pewresearch.org/internet/2017/05/17/barriers-to-adoption-and-attitudes-towards-technology/"
+      },
+      {
+        "claim": "About half of seniors said they usually need someone to help set up or show them a new device.",
+        "source": "Pew Research Center, 2017: tech adoption among older adults",
+        "url": "https://www.pewresearch.org/internet/2017/05/17/barriers-to-adoption-and-attitudes-towards-technology/"
+      }
+    ]
+  },
+  {
+    "id": "priya",
+    "name": "Priya",
+    "emoji": "🧮",
+    "age": 26,
+    "tech_comfort": "medium",
+    "patience": "medium",
+    "device": "desktop",
+    "description": "MBA student on a tight budget who compares prices before committing.",
+    "behavior_notes": "Checks prices, sizes, tax and fees before paying. Wants to see the total before entering card details. Suspicious of surprise fees and upsells. Notices when the total changes.",
+    "evidence": [
+      {
+        "claim": "Extra costs (shipping, tax, fees) are the top reason shoppers abandon checkout: 40% in Baymard's latest survey.",
+        "source": "Baymard Institute: cart abandonment statistics (2026)",
+        "url": "https://baymard.com/blog/cart-abandonment-rate"
+      }
+    ]
+  },
+  {
+    "id": "dave",
+    "name": "Dave",
+    "emoji": "👶",
+    "age": 41,
+    "tech_comfort": "medium",
+    "patience": "low",
+    "device": "mobile",
+    "description": "Parent ordering dinner one-handed while a toddler pulls on his sleeve.",
+    "behavior_notes": "Distracted, misreads things when in a hurry, sometimes taps the wrong button and has to go back. Gets irritated quickly by anything that blocks him. Wants the fewest possible taps.",
+    "evidence": [
+      {
+        "claim": "Attention on a phone in everyday situations is fragmented into short bursts, the distracted-parent case.",
+        "source": "Oulasvirta et al., CHI 2005: Interaction in 4-second bursts",
+        "url": "https://researchportal.helsinki.fi/en/publications/interaction-in-4-second-bursts-the-fragmented-nature-of-attention/"
+      },
+      {
+        "claim": "Mobile cart abandonment is consistently higher than desktop.",
+        "source": "Contentsquare: cart abandonment statistics",
+        "url": "https://contentsquare.com/blog/shopping-cart-abandonment-rate-statistics/"
+      }
+    ]
+  },
+  {
+    "id": "alex",
+    "name": "Alex",
+    "emoji": "⚡",
+    "age": 29,
+    "tech_comfort": "high",
+    "patience": "medium",
+    "device": "desktop",
+    "description": "Software engineer and power user who has used every food app there is.",
+    "behavior_notes": "Moves fast, knows web conventions (cart top-right, primary button = next step). Finds workarounds quickly, but is openly critical of anything that breaks conventions.",
+    "evidence": [
+      {
+        "claim": "Users spend most of their time on other sites, so they expect yours to follow the same conventions (Jakob's Law); experts notice violations fastest.",
+        "source": "Nielsen Norman Group: Jakob's Law",
+        "url": "https://www.nngroup.com/videos/jakobs-law-internet-ux/"
+      },
+      {
+        "claim": "17% of US shoppers have abandoned an order because checkout was too long or complicated.",
+        "source": "Baymard Institute: cart abandonment statistics (2026)",
+        "url": "https://baymard.com/blog/cart-abandonment-rate"
+      }
+    ]
+  }
+]

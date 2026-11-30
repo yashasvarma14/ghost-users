@@ -1,0 +1,31 @@
+# "Swiss lab" theme: white paper, black ink, one signal violet.
+# Square corners and hard 1px rules instead of glows and gradients. Charts use
+# black for Variant A (control) and signal violet for Variant B (the flawed one),
+# so violet always means "this is where the problem is".
+[theme]
+base = "light"
+primaryColor = "#0a0a0a"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f3f3f1"
+textColor = "#0a0a0a"
+borderColor = "#0a0a0a"
+baseRadius = "none"
+# Fonts: Archivo (a sturdy grotesk with heavy weights, for headings and body) and
+# IBM Plex Mono for labels, numbers and code. Both chosen to step away from the
+# Inter/Geist look that most AI products share.
+headingFont = "Archivo:https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&display=swap"
+font = "Archivo:https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&display=swap"
+codeFont = "IBM Plex Mono:https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+
+[theme.sidebar]
+backgroundColor = "#f3f3f1"
+secondaryBackgroundColor = "#e9e9e6"
+
+[server]
+# Poll for file changes: the default watcher sometimes misses edits on Windows, which serves a stale page.
+fileWatcherType = "poll"
+runOnSave = false  # never rerun automatically: it would interrupt a live race mid-run
+headless = true
+
+[client]
+toolbarMode = "minimal"

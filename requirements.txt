@@ -1,0 +1,8 @@
+# Ghost Users - pinned loosely so it installs cleanly on Python 3.11+
+playwright>=1.48
+anthropic>=0.40
+python-dotenv>=1.0
+streamlit>=1.40
+pandas>=2.2
+scipy>=1.13
+plotly>=5.24

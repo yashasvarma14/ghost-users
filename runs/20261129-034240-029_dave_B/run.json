@@ -1,0 +1,158 @@
+{
+  "run_id": "20261129-034240-029_dave_B",
+  "experiment_id": "exp-20261129-034056-main",
+  "persona": {
+    "id": "dave",
+    "name": "Dave",
+    "emoji": "👶",
+    "age": 41,
+    "tech_comfort": "medium",
+    "patience": "low",
+    "device": "mobile",
+    "description": "Parent ordering dinner one-handed while a toddler pulls on his sleeve.",
+    "behavior_notes": "Distracted, misreads things when in a hurry, sometimes taps the wrong button and has to go back. Gets irritated quickly by anything that blocks him. Wants the fewest possible taps."
+  },
+  "goal": "Order one burrito and check out for under $15.",
+  "start_url": "http://localhost:8002/index.html",
+  "variant": "B",
+  "model": "claude-sonnet-5-5",
+  "step_budget": 12,
+  "started_at": "2026-11-29T03:42:40",
+  "steps": [
+    {
+      "step": 1,
+      "timestamp": "2026-11-29T03:42:43",
+      "elapsed_s": 3.1,
+      "url": "http://localhost:8002/index.html",
+      "page": "menu",
+      "action": "click",
+      "args": {
+        "element_id": 3
+      },
+      "target_label": "View Classic Burrito",
+      "target_type": "link",
+      "ok": true,
+      "result": "clicked",
+      "thought": "Classic Burrito $9.49, that works. Tap it.",
+      "frustration": 1,
+      "frustration_self": 1,
+      "obstacle": "none",
+      "screenshot": "20261129-034240-029_dave_B/step_01.png",
+      "error": null,
+      "forced_by_trait": false
+    },
+    {
+      "step": 2,
+      "timestamp": "2026-11-29T03:42:46",
+      "elapsed_s": 6.2,
+      "url": "http://localhost:8002/item.html?id=burrito",
+      "page": "item",
+      "action": "click",
+      "args": {
+        "element_id": 6
+      },
+      "target_label": "Add to cart",
+      "target_type": "button",
+      "ok": true,
+      "result": "clicked",
+      "thought": "Regular size, quantity 1, $9.49. Add to cart.",
+      "frustration": 1,
+      "frustration_self": 1,
+      "obstacle": "none",
+      "screenshot": "20261129-034240-029_dave_B/step_02.png",
+      "error": null,
+      "forced_by_trait": false
+    },
+    {
+      "step": 3,
+      "timestamp": "2026-11-29T03:42:48",
+      "elapsed_s": 8.5,
+      "url": "http://localhost:8002/item.html?id=burrito",
+      "page": "item",
+      "action": "scroll",
+      "args": {
+        "direction": "down"
+      },
+      "target_label": null,
+      "target_type": null,
+      "ok": true,
+      "result": "scrolled down",
+      "thought": "I already added it; I need to find the cart/checkout. Scroll down to see more.",
+      "frustration": 1,
+      "frustration_self": 1,
+      "obstacle": "none",
+      "screenshot": "20261129-034240-029_dave_B/step_03.png",
+      "error": null,
+      "forced_by_trait": false
+    },
+    {
+      "step": 4,
+      "timestamp": "2026-11-29T03:42:51",
+      "elapsed_s": 11.2,
+      "url": "http://localhost:8002/item.html?id=burrito",
+      "page": "item",
+      "action": "click",
+      "args": {
+        "element_id": 7
+      },
+      "target_label": "",
+      "target_type": "link",
+      "ok": true,
+      "result": "clicked",
+      "thought": "That little cart icon in the footer, no text. Probably the cart. Tap it.",
+      "frustration": 3,
+      "frustration_self": 2,
+      "obstacle": "unclear_label",
+      "screenshot": "20261129-034240-029_dave_B/step_04.png",
+      "error": null,
+      "forced_by_trait": false
+    },
+    {
+      "step": 5,
+      "timestamp": "2026-11-29T03:42:53",
+      "elapsed_s": 13.8,
+      "url": "http://localhost:8002/cart.html",
+      "page": "cart",
+      "action": "give_up",
+      "args": {
+        "reason": "rage quit: frustration hit 5 (low patience), instead of: click 'Proceed'"
+      },
+      "target_label": "Proceed",
+      "target_type": "link",
+      "ok": true,
+      "result": "give_up",
+      "thought": "Total $11.26, under $15. \"Proceed\" sounds like checkout; \"Continue\" might mean keep shopping. Tap Proceed.",
+      "frustration": 5,
+      "frustration_self": 3,
+      "obstacle": "unclear_label",
+      "screenshot": "20261129-034240-029_dave_B/step_05.png",
+      "error": null,
+      "forced_by_trait": true
+    }
+  ],
+  "pages_visited": [
+    "menu",
+    "item",
+    "cart"
+  ],
+  "blocked_navigations": [],
+  "finished_at": "2026-11-29T03:42:54",
+  "duration_s": 14.2,
+  "status": "gave_up",
+  "end_reason": "rage quit: frustration hit 5 (low patience), instead of: click 'Proceed'",
+  "agent_reported_success": null,
+  "final_url": "http://localhost:8002/cart.html",
+  "final_page": "cart",
+  "final_screenshot": "20261129-034240-029_dave_B/final.png",
+  "site_order": null,
+  "num_steps": 5,
+  "avg_frustration": 2.2,
+  "max_frustration": 5,
+  "usage": {
+    "input_tokens": 3945,
+    "output_tokens": 715,
+    "cache_read_input_tokens": 21560,
+    "calls": 5
+  },
+  "cost_usd": 0.0194
+}

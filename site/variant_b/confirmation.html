@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CampusEats – Order confirmed</title>
+  <link rel="stylesheet" href="/shared/style.css">
+</head>
+<body data-page="confirmation">
+  <div id="header"></div>
+  <main>
+    <div class="confirm-box" id="box"></div>
+  </main>
+  <div id="footer"></div>
+  <script src="/shared/store.js"></script>
+  <script src="layout.js"></script>
+  <script>
+    const o = getLastOrder();
+    const box = document.getElementById("box");
+    if (!o) {
+      box.innerHTML = `<p>No recent order found.</p><a class="btn" href="index.html">Go to menu</a>`;
+    } else {
+      const lines = o.lines.map((l) => `${l.qty} × ${findItem(l.id).name} (${SIZES[l.size].label.replace(/ \(.*\)/, "")})`).join("<br>");
+      box.innerHTML = `
+        <div class="check"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div>
+        <h1>Order confirmed!</h1>
+        <p>Order number <strong id="order-number">${o.number}</strong></p>
+        <p>${lines}</p>
+        <p>Total charged: <strong id="order-total">${money(o.totals.total)}</strong></p>
+        <p class="muted">This is a demo store, nothing was actually charged.</p>
+        <a class="btn secondary" href="index.html">Back to menu</a>`;
+    }
+  </script>
+</body>
+</html>

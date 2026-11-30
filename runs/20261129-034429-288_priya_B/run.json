@@ -1,0 +1,281 @@
+{
+  "run_id": "20261129-034429-288_priya_B",
+  "experiment_id": "exp-20261129-034056-main",
+  "persona": {
+    "id": "priya",
+    "name": "Priya",
+    "emoji": "🧮",
+    "age": 26,
+    "tech_comfort": "medium",
+    "patience": "medium",
+    "device": "desktop",
+    "description": "MBA student on a tight budget who compares prices before committing.",
+    "behavior_notes": "Checks prices, sizes, tax and fees before paying. Wants to see the total before entering card details. Suspicious of surprise fees and upsells. Notices when the total changes."
+  },
+  "goal": "Order one burrito and check out for under $15.",
+  "start_url": "http://localhost:8002/index.html",
+  "variant": "B",
+  "model": "claude-sonnet-5-5",
+  "step_budget": 14,
+  "started_at": "2026-11-29T03:44:29",
+  "steps": [
+    {
+      "step": 1,
+      "timestamp": "2026-11-29T03:44:33",
+      "elapsed_s": 4.4,
+      "url": "http://localhost:8002/index.html",
+      "page": "menu",
+      "action": "click",
+      "args": {
+        "element_id": 3
+      },
+      "target_label": "View Classic Burrito",
+      "target_type": "link",
+      "ok": true,
+      "result": "clicked",
+      "thought": "Classic Burrito is $9.49, under budget. Let me view it.",
+      "frustration": 1,
+      "frustration_self": 1,
+      "obstacle": "none",
+      "screenshot": "20261129-034429-288_priya_B/step_01.png",
+      "error": null,
+      "forced_by_trait": false
+    },
+    {
+      "step": 2,
+      "timestamp": "2026-11-29T03:44:36",
+      "elapsed_s": 7.1,
+      "url": "http://localhost:8002/item.html?id=burrito",
+      "page": "item",
+      "action": "click",
+      "args": {
+        "element_id": 6
+      },
+      "target_label": "Add to cart",
+      "target_type": "button",
+      "ok": true,
+      "result": "clicked",
+      "thought": "Regular size at $9.49, quantity 1. Add to cart.",
+      "frustration": 1,
+      "frustration_self": 1,
+      "obstacle": "none",
+      "screenshot": "20261129-034429-288_priya_B/step_02.png",
+      "error": null,
+      "forced_by_trait": false
+    },
+    {
+      "step": 3,
+      "timestamp": "2026-11-29T03:44:39",
+      "elapsed_s": 9.8,
+      "url": "http://localhost:8002/item.html?id=burrito",
+      "page": "item",
+      "action": "click",
+      "args": {
+        "element_id": 10
+      },
+      "target_label": "",
+      "target_type": "link",
+      "ok": true,
+      "result": "clicked",
+      "thought": "Added. The cart icon in the footer is probably the cart link; I'll click it to check out.",
+      "frustration": 1,
+      "frustration_self": 1,
+      "obstacle": "none",
+      "screenshot": "20261129-034429-288_priya_B/step_03.png",
+      "error": null,
+      "forced_by_trait": false
+    },
+    {
+      "step": 4,
+      "timestamp": "2026-11-29T03:44:42",
+      "elapsed_s": 13.3,
+      "url": "http://localhost:8002/cart.html",
+      "page": "cart",
+      "action": "click",
+      "args": {
+        "element_id": 7
+      },
+      "target_label": "Proceed",
+      "target_type": "link",
+      "ok": true,
+      "result": "clicked",
+      "thought": "Total $11.26 with tax and fee, under $15. \"Continue\" is vague, so I'll pick Proceed to check out.",
+      "frustration": 2,
+      "frustration_self": 1,
+      "obstacle": "unclear_label",
+      "screenshot": "20261129-034429-288_priya_B/step_04.png",
+      "error": null,
+      "forced_by_trait": false
+    },
+    {
+      "step": 5,
+      "timestamp": "2026-11-29T03:44:46",
+      "elapsed_s": 16.9,
+      "url": "http://localhost:8002/checkout.html",
+      "page": "checkout",
+      "action": "fill_form",
+      "args": {
+        "fields": [
+          {
+            "element_id": 3,
+            "text": "Test"
+          },
+          {
+            "element_id": 4,
+            "text": "User"
+          },
+          {
+            "element_id": 5,
+            "text": "test.user@example.com"
+          },
+          {
+            "element_id": 6,
+            "text": "555-0100"
+          },
+          {
+            "element_id": 7,
+            "text": "123 Test Street"
+          },
+          {
+            "element_id": 8,
+            "text": "Testville"
+          },
+          {
+            "element_id": 9,
+            "text": "00000"
+          },
+          {
+            "element_id": 10,
+            "text": "4242 4242 4242 4242"
+          },
+          {
+            "element_id": 11,
+            "text": "12/30"
+          }
+        ]
+      },
+      "target_label": null,
+      "target_type": null,
+      "ok": true,
+      "result": "[3] typed \"Test\"; [4] typed \"User\"; [5] typed \"test.user@example.com\"; [6] typed \"555-0100\"; [7] typed \"123 Test Street\"; [8] typed \"Testville\"; [9] typed \"00000\"; [10] typed \"4242 4242 4242 4242\"; [11] typed \"12/30\"",
+      "thought": "Total $11.26 is shown up top. Filling in the form with the test data.",
+      "frustration": 2,
+      "frustration_self": 2,
+      "obstacle": "none",
+      "screenshot": "20261129-034429-288_priya_B/step_05.png",
+      "error": null,
+      "forced_by_trait": false
+    },
+    {
+      "step": 6,
+      "timestamp": "2026-11-29T03:44:49",
+      "elapsed_s": 20.2,
+      "url": "http://localhost:8002/checkout.html",
+      "page": "checkout",
+      "action": "click",
+      "args": {
+        "element_id": 14
+      },
+      "target_label": "×",
+      "target_type": "button",
+      "ok": true,
+      "result": "clicked",
+      "thought": "A promo banner covers the bottom of the form, and I may need a CVC field. I'll close it.",
+      "frustration": 3,
+      "frustration_self": 2,
+      "obstacle": "blocked",
+      "screenshot": "20261129-034429-288_priya_B/step_06.png",
+      "error": null,
+      "forced_by_trait": false
+    },
+    {
+      "step": 7,
+      "timestamp": "2026-11-29T03:44:52",
+      "elapsed_s": 22.9,
+      "url": "http://localhost:8002/checkout.html",
+      "page": "checkout",
+      "action": "click",
+      "args": {
+        "element_id": 12
+      },
+      "target_label": "Place order · $11.26",
+      "target_type": "button",
+      "ok": true,
+      "result": "clicked",
+      "thought": "Total is still $11.26, under $15. No CVC field visible, so I'll place the order.",
+      "frustration": 3,
+      "frustration_self": 2,
+      "obstacle": "none",
+      "screenshot": "20261129-034429-288_priya_B/step_07.png",
+      "error": null,
+      "forced_by_trait": false
+    },
+    {
+      "step": 8,
+      "timestamp": "2026-11-29T03:44:55",
+      "elapsed_s": 26.1,
+      "url": "http://localhost:8002/confirmation.html",
+      "page": "confirmation",
+      "action": "finish",
+      "args": {
+        "success": true,
+        "reason": "Order confirmed: 1 Classic Burrito, total $11.26, under $15."
+      },
+      "target_label": null,
+      "target_type": null,
+      "ok": true,
+      "result": "finish",
+      "thought": "Order confirmed, total $11.26, under my $15 budget.",
+      "frustration": 2,
+      "frustration_self": 2,
+      "obstacle": "none",
+      "screenshot": "20261129-034429-288_priya_B/step_08.png",
+      "error": null,
+      "forced_by_trait": false
+    }
+  ],
+  "pages_visited": [
+    "menu",
+    "item",
+    "cart",
+    "checkout",
+    "confirmation"
+  ],
+  "blocked_navigations": [],
+  "finished_at": "2026-11-29T03:44:55",
+  "duration_s": 26.6,
+  "status": "success",
+  "end_reason": "Order confirmed: 1 Classic Burrito, total $11.26, under $15.",
+  "agent_reported_success": true,
+  "final_url": "http://localhost:8002/confirmation.html",
+  "final_page": "confirmation",
+  "final_screenshot": "20261129-034429-288_priya_B/final.png",
+  "site_order": {
+    "number": "CE-7581",
+    "lines": [
+      {
+        "id": "burrito",
+        "size": "regular",
+        "qty": 1
+      }
+    ],
+    "totals": {
+      "subtotal": 9.49,
+      "tax": 0.7829250000000001,
+      "fee": 0.99,
+      "total": 11.262925000000001
+    },
+    "name": "Test User",
+    "placedAt": "2026-11-29T09:44:52.146Z"
+  },
+  "num_steps": 8,
+  "avg_frustration": 1.88,
+  "max_frustration": 3,
+  "usage": {
+    "input_tokens": 16689,
+    "output_tokens": 1425,
+    "cache_read_input_tokens": 34008,
+    "calls": 8
+  },
+  "cost_usd": 0.0544
+}

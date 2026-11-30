@@ -1,0 +1,273 @@
+{
+  "run_id": "20261129-184256-712_jordan_A",
+  "experiment_id": "exp-20261129-183057-current-store",
+  "persona": {
+    "id": "jordan",
+    "name": "Jordan",
+    "emoji": "🏃",
+    "age": 20,
+    "tech_comfort": "high",
+    "patience": "low",
+    "device": "mobile",
+    "description": "Sophomore grabbing lunch between classes on their phone. Has 5 minutes.",
+    "behavior_notes": "Skims, never reads paragraphs. Taps the first big button that looks right. Hates popups and long forms. Will not scroll far looking for something that should be obvious.",
+    "evidence": [
+      {
+        "claim": "Shoppers abandon carts more on phones: across published datasets mobile runs roughly 7–15 points above desktop.",
+        "source": "Contentsquare: cart abandonment statistics",
+        "url": "https://contentsquare.com/blog/shopping-cart-abandonment-rate-statistics/"
+      },
+      {
+        "claim": "On the move, mobile attention comes in short bursts, so friction gets less patience.",
+        "source": "Oulasvirta et al., CHI 2005: Interaction in 4-second bursts",
+        "url": "https://researchportal.helsinki.fi/en/publications/interaction-in-4-second-bursts-the-fragmented-nature-of-attention/"
+      }
+    ]
+  },
+  "goal": "Order one burrito and check out for under $15.",
+  "start_url": "http://localhost:8001/index.html",
+  "variant": "A",
+  "model": "claude-sonnet-5-5",
+  "step_budget": 12,
+  "started_at": "2026-11-29T18:42:56",
+  "steps": [
+    {
+      "step": 1,
+      "timestamp": "2026-11-29T18:43:00",
+      "elapsed_s": 3.6,
+      "url": "http://localhost:8001/index.html",
+      "page": "menu",
+      "action": "click",
+      "args": {
+        "element_id": 4
+      },
+      "target_label": "View Classic Burrito",
+      "target_type": "link",
+      "ok": true,
+      "result": "clicked",
+      "thought": "Classic Burrito $9.49, under $15. Tap View item.",
+      "frustration": 1,
+      "frustration_self": 1,
+      "obstacle": "none",
+      "screenshot": "20261129-184256-712_jordan_A/step_01.png",
+      "error": null,
+      "forced_by_trait": false
+    },
+    {
+      "step": 2,
+      "timestamp": "2026-11-29T18:43:03",
+      "elapsed_s": 6.5,
+      "url": "http://localhost:8001/item.html?id=burrito",
+      "page": "item",
+      "action": "scroll",
+      "args": {
+        "direction": "down"
+      },
+      "target_label": null,
+      "target_type": null,
+      "ok": true,
+      "result": "scrolled down",
+      "thought": "Regular size is fine. Need the add to cart button below.",
+      "frustration": 1,
+      "frustration_self": 1,
+      "obstacle": "none",
+      "screenshot": "20261129-184256-712_jordan_A/step_02.png",
+      "error": null,
+      "forced_by_trait": false
+    },
+    {
+      "step": 3,
+      "timestamp": "2026-11-29T18:43:05",
+      "elapsed_s": 9.2,
+      "url": "http://localhost:8001/item.html?id=burrito",
+      "page": "item",
+      "action": "click",
+      "args": {
+        "element_id": 3
+      },
+      "target_label": "Add to cart",
+      "target_type": "button",
+      "ok": true,
+      "result": "clicked",
+      "thought": "Regular, qty 1, $9.49. Tap Add to cart.",
+      "frustration": 1,
+      "frustration_self": 1,
+      "obstacle": "none",
+      "screenshot": "20261129-184256-712_jordan_A/step_03.png",
+      "error": null,
+      "forced_by_trait": false
+    },
+    {
+      "step": 4,
+      "timestamp": "2026-11-29T18:43:10",
+      "elapsed_s": 13.8,
+      "url": "http://localhost:8001/item.html?id=burrito",
+      "page": "item",
+      "action": "click",
+      "args": {
+        "element_id": 4
+      },
+      "target_label": "View cart →",
+      "target_type": "link",
+      "ok": true,
+      "result": "clicked",
+      "thought": "Added. Tap View cart to check out.",
+      "frustration": 1,
+      "frustration_self": 1,
+      "obstacle": "none",
+      "screenshot": "20261129-184256-712_jordan_A/step_04.png",
+      "error": null,
+      "forced_by_trait": false
+    },
+    {
+      "step": 5,
+      "timestamp": "2026-11-29T18:43:13",
+      "elapsed_s": 16.9,
+      "url": "http://localhost:8001/cart.html",
+      "page": "cart",
+      "action": "click",
+      "args": {
+        "element_id": 8
+      },
+      "target_label": "Checkout →",
+      "target_type": "link",
+      "ok": true,
+      "result": "clicked",
+      "thought": "Total $11.26, under $15. Tap Checkout.",
+      "frustration": 1,
+      "frustration_self": 1,
+      "obstacle": "none",
+      "screenshot": "20261129-184256-712_jordan_A/step_05.png",
+      "error": null,
+      "forced_by_trait": false
+    },
+    {
+      "step": 6,
+      "timestamp": "2026-11-29T18:43:16",
+      "elapsed_s": 19.9,
+      "url": "http://localhost:8001/checkout.html",
+      "page": "checkout",
+      "action": "fill_form",
+      "args": {
+        "fields": [
+          {
+            "element_id": 4,
+            "text": "Test User"
+          },
+          {
+            "element_id": 5,
+            "text": "test.user@example.com"
+          },
+          {
+            "element_id": 6,
+            "text": "4242 4242 4242 4242"
+          },
+          {
+            "element_id": 7,
+            "text": "Student Union"
+          }
+        ]
+      },
+      "target_label": null,
+      "target_type": null,
+      "ok": true,
+      "result": "[4] typed \"Test User\"; [5] typed \"test.user@example.com\"; [6] typed \"4242 4242 4242 4242\"; [7] selected \"Student Union\"",
+      "thought": "Short form. Fill it all in.",
+      "frustration": 1,
+      "frustration_self": 1,
+      "obstacle": "none",
+      "screenshot": "20261129-184256-712_jordan_A/step_06.png",
+      "error": null,
+      "forced_by_trait": false
+    },
+    {
+      "step": 7,
+      "timestamp": "2026-11-29T18:43:19",
+      "elapsed_s": 23.1,
+      "url": "http://localhost:8001/checkout.html",
+      "page": "checkout",
+      "action": "click",
+      "args": {
+        "element_id": 8
+      },
+      "target_label": "Place order · $11.26",
+      "target_type": "button",
+      "ok": true,
+      "result": "clicked",
+      "thought": "All filled in, total $11.26 is under $15. Place order.",
+      "frustration": 1,
+      "frustration_self": 1,
+      "obstacle": "none",
+      "screenshot": "20261129-184256-712_jordan_A/step_07.png",
+      "error": null,
+      "forced_by_trait": false
+    },
+    {
+      "step": 8,
+      "timestamp": "2026-11-29T18:43:22",
+      "elapsed_s": 25.8,
+      "url": "http://localhost:8001/confirmation.html",
+      "page": "confirmation",
+      "action": "finish",
+      "args": {
+        "success": true,
+        "reason": "Order confirmed (CE-1085), one Classic Burrito, total $11.26, under $15."
+      },
+      "target_label": null,
+      "target_type": null,
+      "ok": true,
+      "result": "finish",
+      "thought": "Order confirmed, $11.26 total. Done.",
+      "frustration": 1,
+      "frustration_self": 1,
+      "obstacle": "none",
+      "screenshot": "20261129-184256-712_jordan_A/step_08.png",
+      "error": null,
+      "forced_by_trait": false
+    }
+  ],
+  "pages_visited": [
+    "menu",
+    "item",
+    "cart",
+    "checkout",
+    "confirmation"
+  ],
+  "blocked_navigations": [],
+  "finished_at": "2026-11-29T18:43:23",
+  "duration_s": 26.3,
+  "status": "success",
+  "end_reason": "Order confirmed (CE-1085), one Classic Burrito, total $11.26, under $15.",
+  "agent_reported_success": true,
+  "final_url": "http://localhost:8001/confirmation.html",
+  "final_page": "confirmation",
+  "final_screenshot": "20261129-184256-712_jordan_A/final.png",
+  "site_order": {
+    "number": "CE-1085",
+    "lines": [
+      {
+        "id": "burrito",
+        "size": "regular",
+        "qty": 1
+      }
+    ],
+    "totals": {
+      "subtotal": 9.49,
+      "tax": 0.7829250000000001,
+      "fee": 0.99,
+      "total": 11.262925000000001
+    },
+    "name": "Test User",
+    "placedAt": "2026-11-30T00:43:19.717Z"
+  },
+  "num_steps": 8,
+  "avg_frustration": 1.0,
+  "max_frustration": 1,
+  "usage": {
+    "input_tokens": 7497,
+    "output_tokens": 1184,
+    "cache_read_input_tokens": 34560,
+    "calls": 8
+  },
+  "cost_usd": 0.0337
+}
