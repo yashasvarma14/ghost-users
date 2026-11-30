@@ -11,7 +11,7 @@ Pages (left sidebar):
 
 Visual style: white paper, black ink, one ultraviolet accent for Variant B and flaws (ui/swiss.css).
 Online mode: set GHOST_PASSCODE in the host's secrets to lock anything that spends API credit.
-All the real logic lives in ghost/ and run_experiment.py; this file is just UI.
+All the real logic lives in ghost/ and scripts/; this file is just UI.
 """
 
 import base64
@@ -31,12 +31,12 @@ import plotly.graph_objects as go
 import streamlit as st
 import streamlit.components.v1 as components
 
-import config
+from ghost import config
 from ghost import analysis
 from ghost.agent import run_ghost
 from ghost.brain import ClaudeBrain
-from run_experiment import past_run_averages, run_plan
-from serve_site import ensure_servers_running, port_in_use
+from scripts.run_experiment import past_run_averages, run_plan
+from scripts.serve_site import ensure_servers_running, port_in_use
 
 st.set_page_config(page_title="Ghost Users", page_icon=str(config.ROOT / "assets" / "icon.svg"), layout="wide",
                    initial_sidebar_state="expanded")
@@ -942,7 +942,7 @@ def page_ab():
             st.caption(f"{total} sessions · about ${cost * total:.2f} and {total * (secs + 4) / 60:.0f} min "
                        f"({'based on ' + str(based) + ' past runs' if based else 'rough guess'}). Keep this tab open "
                        f"while it runs. For long runs the command line is sturdier: "
-                       f"`python run_experiment.py --n {n} --analyze`.")
+                       f"`python scripts/run_experiment.py --n {n} --analyze`.")
             if spend_gate("experiment", sessions=total) and st.button(f"Start {total} sessions", type="primary", icon=":material/play_arrow:", disabled=not sel):
                 bar = st.progress(0.0, text="Starting…")
                 log = st.empty()
@@ -966,7 +966,7 @@ def page_ab():
     exps = [e for e in analysis.list_experiments() if {"A", "B"} <= set(e.get("variants", []))]
     if not exps:
         empty_state("science", "No experiments yet",
-                    "Start one above, or run <code>python run_experiment.py</code> from the terminal.")
+                    "Start one above, or run <code>python scripts/run_experiment.py</code> from the terminal.")
         return
     ids = [e["experiment_id"] for e in exps]
     # Open on the headline experiment (the one the Overview reports), unless the user just picked another.

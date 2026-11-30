@@ -1,11 +1,17 @@
 """
 Run ONE ghost on ONE site and print each step as it happens.
 
-    python run_one.py --persona margaret --variant A
-    python run_one.py --persona jordan --variant B --headed      # watch the browser
-    python run_one.py --persona alex --url https://example.com --goal "Find the contact page"
-    python run_one.py --persona alex --variant A --mock          # no API key needed (plumbing test)
+    python scripts/run_one.py --persona margaret --variant A
+    python scripts/run_one.py --persona jordan --variant B --headed      # watch the browser
+    python scripts/run_one.py --persona alex --url https://example.com --goal "Find the contact page"
+    python scripts/run_one.py --persona alex --variant A --mock          # no API key needed (plumbing test)
 """
+
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # run from anywhere: make the repo root importable
 
 import argparse
 import json
@@ -14,10 +20,10 @@ import sys
 # Windows terminals default to cp1252, which can't print emoji. Force UTF-8.
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-import config
+from ghost import config
 from ghost.agent import run_ghost
 from ghost.brain import ClaudeBrain, MockBrain
-from serve_site import ensure_servers_running
+from scripts.serve_site import ensure_servers_running
 
 FRUSTRATION_COLORS = {1: "🟢", 2: "🟢", 3: "🟡", 4: "🟠", 5: "🔴"}
 

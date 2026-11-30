@@ -68,7 +68,7 @@ Frustration falls by one point after two calm steps in a row. The model's own ra
 To judge whether the ghosts find real problems, the problems had to be known in advance. CampusEats is a small campus food store (menu, item, cart, checkout, confirmation) built in two variants that share the same menu, prices, cart logic and photos and differ only in their interface.
 
 - **Variant A (clean):** a labeled cart with an item count, a "View cart" link after adding, one clear checkout button and a four-field checkout with inline errors.
-- **Variant B (flawed)** contains four planted flaws, documented in `ground_truth.json` before any testing:
+- **Variant B (flawed)** contains four planted flaws, documented in `data/ground_truth.json` before any testing:
   - **F1.** The cart is only a small, faded, unlabeled icon in the footer, and the "Added." message disappears after two seconds.
   - **F2.** The cart offers two identical buttons, "Continue" (which returns to the menu) and "Proceed" (which goes to checkout).
   - **F3.** The nine-field checkout requires a phone number but does not mark it as required, and its error message does not name the field.
@@ -150,9 +150,9 @@ copy .env.example .env    # then add your API key to .env
 
 | Command | Purpose |
 |---|---|
-| `python run_experiment.py --analyze` | Runs the full 30-session experiment and prints the analysis (about $1.50 and 13 minutes; asks before spending) |
+| `python scripts/run_experiment.py --analyze` | Runs the full 30-session experiment and prints the analysis (about $1.50 and 13 minutes; asks before spending) |
 | `streamlit run app.py` | Opens the dashboard with the three published experiments |
-| `python run_one.py --persona margaret --variant B` | Runs a single session, printed step by step |
+| `python scripts/run_one.py --persona margaret --variant B` | Runs a single session, printed step by step |
 | `python -m ghost.sensitivity` | Replays the headline run under the 48 alternative rulebooks |
 | `python tests/smoke_site.py` | Scripted check that both variants work and all four flaws are present |
 
@@ -161,17 +161,17 @@ The saved results can be browsed in the dashboard without an API key; running ne
 ## Repository structure
 
 ```
-app.py                 dashboard (Streamlit)
-run_one.py             one ghost, one session
-run_experiment.py      persona × variant × repetition experiment runner
-analyze.py             experiment report
-personas.json          the five personas and their research grounding
-ground_truth.json      the planted flaws and success criteria
-ghost/                 observation, decision, action loop, frustration model, analysis, sensitivity
-site/                  the CampusEats test store (shared code, variant A, variant B)
-campuseats-fixed/      a standalone copy of the store with the flaws fixed
-runs/                  the logged sessions and reports for the three published experiments
-ui/, assets/           dashboard styles, session player and replay
+app.py              the dashboard (Streamlit entry point)
+ghost/              the engine: agent loop, observation, Claude prompts, frustration model,
+                    analysis, sensitivity replay, and config
+scripts/            command-line tools: run_one, run_experiment, analyze, serve_site, build_demo
+data/               the five personas (with research grounding) and the planted-flaw answer key
+store/              the CampusEats test store: shared code, variant_a, variant_b, and fixed/
+                    (a standalone copy with the flaws fixed)
+ui/                 dashboard styles, session player and replay
+assets/             logo, icon, screenshot and the replay's data
+runs/               logged sessions and reports for the three published experiments
+tests/              scripted check that both store variants work and all four flaws exist
 ```
 
 ## Credits

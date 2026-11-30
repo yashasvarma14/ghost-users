@@ -20,7 +20,7 @@ from pathlib import Path
 
 import anthropic
 
-import config
+from ghost import config
 
 # ---------------------------------------------------------------------------
 # Tools

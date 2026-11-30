@@ -8,7 +8,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent  # the repo root
 load_dotenv(ROOT / ".env")
 
 # The model the ghosts "think" with. Sonnet is the sweet spot for this: it can
@@ -31,8 +31,8 @@ ACTION_TIMEOUT_MS = 3000  # how long Playwright tries a single click/type
 
 # Where every run's JSON + screenshots go.
 RUNS_DIR = ROOT / "runs"
-PERSONAS_FILE = ROOT / "personas.json"
-GROUND_TRUTH_FILE = ROOT / "ground_truth.json"
+PERSONAS_FILE = ROOT / "data" / "personas.json"
+GROUND_TRUTH_FILE = ROOT / "data" / "ground_truth.json"
 
 # Browser. Locally Playwright's own Chromium is used. On a Linux host (e.g. Streamlit Community Cloud)
 # the container is small and has no sandbox support, so Chromium gets the usual container flags, and

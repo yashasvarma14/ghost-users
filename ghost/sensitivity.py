@@ -23,7 +23,7 @@ import sys
 
 from scipy import stats
 
-import config
+from ghost import config
 from ghost import analysis
 
 CONFUSION = {"unclear_label", "couldnt_find"}

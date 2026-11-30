@@ -23,7 +23,7 @@ from playwright.sync_api import Error as PWError
 from playwright.sync_api import TimeoutError as PWTimeout
 from playwright.sync_api import sync_playwright
 
-import config
+from ghost import config
 from ghost.brain import ClaudeBrain
 from ghost.observer import format_elements, observe
 

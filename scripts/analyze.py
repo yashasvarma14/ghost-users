@@ -1,19 +1,25 @@
 """
 Analyze an experiment and print the results.
 
-    python analyze.py                      # latest experiment
-    python analyze.py --experiment exp-20261129-034500-main
-    python analyze.py --no-llm             # stats only, skip the issue-extraction calls
-    python analyze.py --refresh            # redo the LLM issue extraction even if cached
+    python scripts/analyze.py                      # latest experiment
+    python scripts/analyze.py --experiment exp-20261129-034500-main
+    python scripts/analyze.py --no-llm             # stats only, skip the issue-extraction calls
+    python scripts/analyze.py --refresh            # redo the LLM issue extraction even if cached
 
 Writes runs/experiments/<experiment_id>_report.json (the dashboard reads this).
 """
+
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # run from anywhere: make the repo root importable
 
 import argparse
 import json
 import sys
 
-import config
+from ghost import config
 from ghost import analysis
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")

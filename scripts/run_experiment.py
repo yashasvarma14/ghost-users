@@ -1,11 +1,11 @@
 """
 Run many ghosts: every chosen persona x every variant x N repetitions.
 
-    python run_experiment.py                         # all 5 personas, A and B, N=3 (30 runs)
-    python run_experiment.py --n 1 --variants A      # quick smoke run
-    python run_experiment.py --personas jordan dave --n 2
-    python run_experiment.py --parallel 3            # 3 browsers at once (faster, flakier)
-    python run_experiment.py --yes                   # skip the "are you sure?" prompt
+    python scripts/run_experiment.py                         # all 5 personas, A and B, N=3 (30 runs)
+    python scripts/run_experiment.py --n 1 --variants A      # quick smoke run
+    python scripts/run_experiment.py --personas jordan dave --n 2
+    python scripts/run_experiment.py --parallel 3            # 3 browsers at once (faster, flakier)
+    python scripts/run_experiment.py --yes                   # skip the "are you sure?" prompt
 
 Sequential is the default on purpose: it keeps API rate limits and Playwright
 flakiness out of the results, and the cost is the same either way.
@@ -15,6 +15,12 @@ Every experiment writes runs/experiments/<experiment_id>.json with the PLAN
 produced. Stage 4 uses the plan for the sample-ratio check.
 """
 
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # run from anywhere: make the repo root importable
+
 import argparse
 import json
 import random
@@ -23,10 +29,10 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
 
-import config
+from ghost import config
 from ghost.agent import make_run_id, run_ghost
 from ghost.brain import ClaudeBrain, MockBrain
-from serve_site import ensure_servers_running
+from scripts.serve_site import ensure_servers_running
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
@@ -197,7 +203,7 @@ def main():
     print(f"Saved: runs/experiments/{manifest['experiment_id']}.json")
 
     if args.analyze:
-        import analyze
+        from scripts import analyze
         m, rep, _ = analyze.run_analysis(manifest["experiment_id"], use_llm=not args.mock)
         analyze.print_report(m, rep)
 

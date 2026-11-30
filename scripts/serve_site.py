@@ -1,8 +1,8 @@
 """
 Serves the two CampusEats variants locally.
 
-    python serve_site.py            # A on :8001, B on :8002
-    python serve_site.py --port-a 9001 --port-b 9002
+    python scripts/serve_site.py            # A on :8001, B on :8002
+    python scripts/serve_site.py --port-a 9001 --port-b 9002
 
 Why two ports instead of /a and /b on one port?
   - localStorage is per-origin (scheme + host + PORT), so the two carts can
@@ -19,6 +19,12 @@ ensure_servers_running() to start these in background threads instead of
 making you open a second terminal.
 """
 
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # run from anywhere: make the repo root importable
+
 import argparse
 import socket
 import threading
@@ -27,7 +33,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-SITE_DIR = Path(__file__).resolve().parent / "site"
+SITE_DIR = Path(__file__).resolve().parent.parent / "store"
 SHARED_DIR = SITE_DIR / "shared"
 DEFAULT_PORTS = {"A": 8001, "B": 8002}
 VARIANT_DIRS = {"A": SITE_DIR / "variant_a", "B": SITE_DIR / "variant_b"}

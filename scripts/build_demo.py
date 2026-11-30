@@ -21,7 +21,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-import config  # noqa: E402
+from ghost import config  # noqa: E402
 from ghost.analysis import flaw_hint  # noqa: E402
 
 # Margaret (68, low tech, high patience) on the photo version of the store, from a live race.

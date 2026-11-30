@@ -16,7 +16,7 @@ from playwright.sync_api import TimeoutError as PWTimeout
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from serve_site import ensure_servers_running  # noqa: E402
+from scripts.serve_site import ensure_servers_running  # noqa: E402
 
 results = []
 

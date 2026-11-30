@@ -2,7 +2,7 @@
 Turning a pile of run.json files into findings.
 
 Everything here works on a plain list of run dicts, so the same code powers
-the CLI (analyze.py) and the Streamlit dashboard. The only parts that call the
+the CLI (scripts/analyze.py) and the Streamlit dashboard. The only parts that call the
 LLM are extract_issues() and match_flaws(), and their output gets cached in
 the report file so I don't pay for them twice.
 
@@ -23,7 +23,7 @@ import anthropic
 import numpy as np
 from scipy import stats
 
-import config
+from ghost import config
 
 # ---------------------------------------------------------------------------
 # 1. Loading
@@ -52,7 +52,7 @@ def list_experiments() -> list[dict]:
 def load_experiment(exp_id: str = "latest") -> tuple[dict, list[dict]]:
     exps = list_experiments()
     if not exps:
-        raise FileNotFoundError("No experiments in runs/experiments yet. Run run_experiment.py first.")
+        raise FileNotFoundError("No experiments in runs/experiments yet. Run scripts/run_experiment.py first.")
     manifest = exps[0] if exp_id == "latest" else next(e for e in exps if e["experiment_id"] == exp_id)
     runs = [load_run(r["run_id"]) for r in manifest["runs"]]
     return manifest, [r for r in runs if r]
