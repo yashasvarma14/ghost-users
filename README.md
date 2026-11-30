@@ -174,6 +174,10 @@ runs/                  the logged sessions and reports for the three published e
 ui/, assets/           dashboard styles, session player and replay
 ```
 
+## Credits
+
+Visual work and design by Claude (Anthropic): the dashboard's interface and styling, the session player and replay, the look of the CampusEats test store, and the presentation deck. The research question, experimental design and analysis are my own.
+
 ## References
 
 - Baymard Institute. *Cart & Checkout Abandonment Rate Statistics.* https://baymard.com/blog/cart-abandonment-rate
