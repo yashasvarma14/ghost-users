@@ -9,12 +9,14 @@ Pages (left sidebar):
   A/B experiment - run or load A vs B, stats, flaw detection vs ground truth
   Personas       - who the ghosts are and how their traits change behavior
 
-Visual style: dark "pro" (Linear / Vercel), violet accent, line icons only.
+Visual style: white paper, black ink, one ultraviolet accent for Variant B and flaws (ui/swiss.css).
+Online mode: set GHOST_PASSCODE in the host's secrets to lock anything that spends API credit.
 All the real logic lives in ghost/ and run_experiment.py; this file is just UI.
 """
 
 import base64
 import hashlib
+import hmac
 import html
 import json
 import os
@@ -38,6 +40,119 @@ from serve_site import ensure_servers_running, port_in_use
 
 st.set_page_config(page_title="Ghost Users", page_icon=str(config.ROOT / "assets" / "icon.svg"), layout="wide",
                    initial_sidebar_state="expanded")
+
+# ---------------------------------------------------------------------------
+# Online mode (Streamlit Community Cloud)
+# ---------------------------------------------------------------------------
+# Locally nothing changes. When GHOST_PASSCODE is set (in the host's secrets), the app is "online":
+# anyone can browse the saved results, but anything that calls the API needs the passcode, runs only
+# against CampusEats, and counts toward a daily session cap. Without an API key at all, live runs are off.
+
+
+def _secret(name: str) -> str | None:
+    if os.getenv(name):
+        return os.getenv(name)
+    try:
+        v = st.secrets.get(name)
+    except Exception:  # no secrets file locally
+        return None
+    if v:
+        os.environ[name] = str(v)  # the Anthropic client and config read the environment
+    return str(v) if v else None
+
+
+PASSCODE = _secret("GHOST_PASSCODE")
+ONLINE = bool(PASSCODE)
+_secret("ANTHROPIC_API_KEY")
+DAILY_CAP = int(_secret("GHOST_DAILY_SESSION_CAP") or 40)  # sessions per day online (a race is 2)
+USAGE_FILE = config.RUNS_DIR / ".online_usage.json"
+
+
+def sessions_used_today() -> int:
+    try:
+        u = json.loads(USAGE_FILE.read_text(encoding="utf-8"))
+    except Exception:
+        return 0
+    return u.get("count", 0) if u.get("date") == time.strftime("%Y-%m-%d") else 0
+
+
+def record_sessions(n: int) -> None:
+    USAGE_FILE.parent.mkdir(parents=True, exist_ok=True)
+    USAGE_FILE.write_text(json.dumps({"date": time.strftime("%Y-%m-%d"), "count": sessions_used_today() + n}),
+                          encoding="utf-8")
+
+
+def spend_gate(key: str, sessions: int = 0) -> bool:
+    """True if this visitor may spend API credit right now. Otherwise renders why not (or the passcode box)."""
+    if not os.getenv("ANTHROPIC_API_KEY"):
+        st.info("Live runs are off in this copy because no API key is set. Everything else, including every "
+                "recorded session, works without one.", icon=":material/lock:")
+        return False
+    if not ONLINE:
+        return True
+    if not st.session_state.get("unlocked"):
+        st.markdown('<div class="mini">Live runs use real API calls, so they need a passcode here. '
+                    'The recorded race on Overview and every session in Report work without one.</div>',
+                    unsafe_allow_html=True)
+        tries = st.session_state.get("pc_tries", 0)
+        if tries >= 5:
+            st.error("Too many wrong attempts. Reload the page to try again.")
+            return False
+        with st.form(f"pc_{key}", border=False):
+            code = st.text_input("Passcode", type="password", label_visibility="collapsed", placeholder="Passcode")
+            if st.form_submit_button("Unlock live runs", icon=":material/lock_open:"):
+                if hmac.compare_digest(code.encode(), PASSCODE.encode()):
+                    st.session_state.unlocked = True
+                    st.rerun()
+                st.session_state.pc_tries = tries + 1
+                time.sleep(1.5)  # slows down guessing
+                st.error("That passcode didn't work.")
+        return False
+    if sessions_used_today() + sessions > DAILY_CAP:
+        st.warning(f"Today's limit of {DAILY_CAP} live sessions is used up. It resets tomorrow.",
+                   icon=":material/hourglass_empty:")
+        return False
+    return True
+
+
+@st.cache_resource
+def browser_setup() -> dict:
+    """Online (Linux) only: make sure Playwright has a Chromium to drive, once per server start.
+
+    packages.txt installs Debian's chromium, which brings every system library a browser needs. Playwright's own
+    build is downloaded on first use; if that fails, the agent falls back to the system binary."""
+    state = {"ready": False, "note": ""}
+
+    def work():
+        import shutil, subprocess, sys
+        from playwright.sync_api import sync_playwright
+
+        def launches(path=None) -> bool:
+            try:
+                with sync_playwright() as p:
+                    p.chromium.launch(headless=True, executable_path=path, args=config.BROWSER_ARGS).close()
+                return True
+            except Exception as e:
+                state["note"] = str(e).splitlines()[0][:200]
+                return False
+        if not launches():
+            subprocess.run([sys.executable, "-m", "playwright", "install", "chromium"], capture_output=True, timeout=600)
+            if not launches():
+                system = shutil.which("chromium") or shutil.which("chromium-browser")
+                if system and launches(system):
+                    config.CHROMIUM_PATH = system
+                else:
+                    return
+        state["ready"] = True
+    if ONLINE:
+        threading.Thread(target=work, daemon=True).start()
+    else:
+        state["ready"] = True
+    return state
+
+
+if ONLINE and os.getenv("ANTHROPIC_API_KEY"):
+    browser_setup()  # start preparing the browser in the background as soon as anyone visits
 
 # ---------------------------------------------------------------------------
 # Design tokens
@@ -498,8 +613,10 @@ def page_live():
         goal = st.text_input("Goal", value=GT["goal"], label_visibility="collapsed")
     with c2:
         st.markdown('<div class="mini">Which designs</div>', unsafe_allow_html=True)
-        mode = st.segmented_control("Sites", ["CampusEats A vs B", "Your own two URLs"], default="CampusEats A vs B",
-                                    label_visibility="collapsed") or "CampusEats A vs B"
+        # Online, the ghosts only visit the bundled store: a hosted server shouldn't browse arbitrary URLs.
+        mode = "CampusEats A vs B" if ONLINE else (
+            st.segmented_control("Sites", ["CampusEats A vs B", "Your own two URLs"], default="CampusEats A vs B",
+                                 label_visibility="collapsed") or "CampusEats A vs B")
         if mode == "CampusEats A vs B":
             url_a, url_b, var_a, var_b = URLS["A"], URLS["B"], "A", "B"
             d1, d2 = st.columns(2, gap="small")
@@ -519,13 +636,22 @@ def page_live():
         # Only offer visible windows if this process can actually open one (it can't when the
         # dashboard was started without desktop access, e.g. from a background service).
         headed = False
-        if can_open_windows():
+        if not ONLINE and can_open_windows():
             headed = st.toggle("Also open the two browser windows on this computer", value=False)
         ready = bool(goal) and (url_a or "").startswith("http") and (url_b or "").startswith("http")
-        if st.button(f"Start the race · about ${2 * cost:.2f}, {secs / 60:.1f} min", type="primary",
-                     icon=":material/flag:", disabled=not ready, width="stretch"):
-            st.session_state.race_id = start_race(p, goal, {"A": url_a, "B": url_b}, {"A": var_a, "B": var_b}, headed)
-            st.rerun()
+        if spend_gate("live", sessions=2):
+            setup = browser_setup()
+            if not setup["ready"]:
+                st.caption("Getting the browser ready on the server (first visit after a restart takes about a "
+                           "minute)…" + (f" Last message: {setup['note']}" if setup["note"] else ""))
+                if st.button("Check again", icon=":material/refresh:"):
+                    st.rerun()
+            elif st.button(f"Start the race · about ${2 * cost:.2f}, {secs / 60:.1f} min", type="primary",
+                           icon=":material/flag:", disabled=not ready, width="stretch"):
+                if ONLINE:
+                    record_sessions(2)
+                st.session_state.race_id = start_race(p, goal, {"A": url_a, "B": url_b}, {"A": var_a, "B": var_b}, headed)
+                st.rerun()
 
     st.write("")
     empty_state("flag", "Ready when you are",
@@ -733,7 +859,7 @@ def page_report():
     if "llm" not in rep:
         st.caption("Claude reads every thought from these sessions and groups them into ranked issues with quotes "
                    "(about $0.05, cached afterwards).")
-        if st.button("Find usability issues", icon=":material/auto_awesome:"):
+        if spend_gate("issues") and st.button("Find usability issues", icon=":material/auto_awesome:"):
             with st.spinner("Reading the ghosts' thoughts…"):
                 report_for(manifest, runs, use_llm=True)
             st.rerun()
@@ -803,37 +929,39 @@ def page_ab():
     page_header("Step 2 of 3 · Compare", "Clean vs flawed: does the UX matter?",
                 "Every persona tries both versions several times. Stats tell us whether the gap is real.")
 
-    with st.expander("Run a new experiment", icon=":material/science:"):
-        sel = st.pills("Personas", [p["id"] for p in PERSONAS], selection_mode="multi",
-                       default=[p["id"] for p in PERSONAS], key="ab_personas",
-                       format_func=lambda pid: f":material/{PERSONA_ICON.get(pid, 'person')}: {PERSONA_BY_ID[pid]['name']}")
-        sel = sel or []
-        n = st.number_input("Sessions per persona per variant", 1, 10, 3)
-        total = len(sel) * 2 * int(n)
-        cost, secs, based = past_run_averages()
-        st.caption(f"{total} sessions · about ${cost * total:.2f} and {total * (secs + 4) / 60:.0f} min "
-                   f"({'based on ' + str(based) + ' past runs' if based else 'rough guess'}). Keep this tab open "
-                   f"while it runs. For long runs the command line is sturdier: "
-                   f"`python run_experiment.py --n {n} --analyze`.")
-        if st.button(f"Start {total} sessions", type="primary", icon=":material/play_arrow:", disabled=not sel):
-            bar = st.progress(0.0, text="Starting…")
-            log = st.empty()
-            lines = []
+    # Online, full experiments are left to local runs: 30 sessions take ~13 minutes and most of the budget.
+    if not ONLINE:
+        with st.expander("Run a new experiment", icon=":material/science:"):
+            sel = st.pills("Personas", [p["id"] for p in PERSONAS], selection_mode="multi",
+                           default=[p["id"] for p in PERSONAS], key="ab_personas",
+                           format_func=lambda pid: f":material/{PERSONA_ICON.get(pid, 'person')}: {PERSONA_BY_ID[pid]['name']}")
+            sel = sel or []
+            n = st.number_input("Sessions per persona per variant", 1, 10, 3)
+            total = len(sel) * 2 * int(n)
+            cost, secs, based = past_run_averages()
+            st.caption(f"{total} sessions · about ${cost * total:.2f} and {total * (secs + 4) / 60:.0f} min "
+                       f"({'based on ' + str(based) + ' past runs' if based else 'rough guess'}). Keep this tab open "
+                       f"while it runs. For long runs the command line is sturdier: "
+                       f"`python run_experiment.py --n {n} --analyze`.")
+            if spend_gate("experiment", sessions=total) and st.button(f"Start {total} sessions", type="primary", icon=":material/play_arrow:", disabled=not sel):
+                bar = st.progress(0.0, text="Starting…")
+                log = st.empty()
+                lines = []
 
-            def on_done(i, tot, rec):
-                p = rec["persona"]
-                label = STATUS.get(rec["status"], ("", rec["status"], ""))[1]
-                lines.append(f'{p["name"]} · Variant {rec["variant"]} · {label} · {rec["num_steps"]} steps')
-                bar.progress(i / tot, text=f"{i} of {tot} sessions done")
-                log.markdown("  \n".join(lines[-8:]))
+                def on_done(i, tot, rec):
+                    p = rec["persona"]
+                    label = STATUS.get(rec["status"], ("", rec["status"], ""))[1]
+                    lines.append(f'{p["name"]} · Variant {rec["variant"]} · {label} · {rec["num_steps"]} steps')
+                    bar.progress(i / tot, text=f"{i} of {tot} sessions done")
+                    log.markdown("  \n".join(lines[-8:]))
 
-            def on_crash(i, tot, job, e):
-                lines.append(f"{job[0]} · Variant {job[1]} · stopped unexpectedly")
-                bar.progress(i / tot, text=f"{i} of {tot} sessions done")
+                def on_crash(i, tot, job, e):
+                    lines.append(f"{job[0]} · Variant {job[1]} · stopped unexpectedly")
+                    bar.progress(i / tot, text=f"{i} of {tot} sessions done")
 
-            m = run_plan(sel, ["A", "B"], int(n), GT["goal"], name="dashboard", on_done=on_done, on_crash=on_crash)
-            st.success("Experiment finished. It's selected below.", icon=":material/check_circle:")
-            st.session_state["ab_pick"] = m["experiment_id"]
+                m = run_plan(sel, ["A", "B"], int(n), GT["goal"], name="dashboard", on_done=on_done, on_crash=on_crash)
+                st.success("Experiment finished. It's selected below.", icon=":material/check_circle:")
+                st.session_state["ab_pick"] = m["experiment_id"]
 
     exps = [e for e in analysis.list_experiments() if {"A", "B"} <= set(e.get("variants", []))]
     if not exps:
@@ -891,7 +1019,7 @@ def page_ab():
     if not fd:
         st.caption("Claude extracts issues from the ghosts' thoughts without seeing the answer key, then a separate "
                    "call matches them to the four planted flaws.")
-        if st.button("Run flaw detection", icon=":material/auto_awesome:"):
+        if spend_gate("flaws") and st.button("Run flaw detection", icon=":material/auto_awesome:"):
             with st.spinner("Extracting issues and matching them to the planted flaws…"):
                 report_for(manifest, runs, use_llm=True)
             st.rerun()
@@ -1422,12 +1550,18 @@ nav = st.navigation({
 with st.sidebar:
     st.write("")
     key_ok = bool(os.getenv("ANTHROPIC_API_KEY"))
-    a_up, b_up = port_in_use(8001), port_in_use(8002)
     dot = lambda ok: f'<span class="dot" style="background:{"#0ca30c" if ok else "#d03b3b"}"></span>'
-    st.markdown(
-        f'<div class="sb-status">{dot(a_up)}Variant A · :8001<br>{dot(b_up)}Variant B · :8002<br>'
-        f'{dot(key_ok)}API key {"connected" if key_ok else "missing"}<br>'
-        f'<span style="color:{MUTED}">{ms("memory", 14)} {config.MODEL}</span></div>',
-        unsafe_allow_html=True)
+    if ONLINE:
+        live = "unlocked" if st.session_state.get("unlocked") else "passcode needed"
+        st.markdown(f'<div class="sb-status">{dot(bool(st.session_state.get("unlocked")))}Live runs · {live}<br>'
+                    f'<span style="color:{MUTED}">{ms("memory", 14)} {config.MODEL}</span></div>',
+                    unsafe_allow_html=True)
+    a_up, b_up = port_in_use(8001), port_in_use(8002)
+    if not ONLINE:
+        st.markdown(
+            f'<div class="sb-status">{dot(a_up)}Variant A · :8001<br>{dot(b_up)}Variant B · :8002<br>'
+            f'{dot(key_ok)}API key {"connected" if key_ok else "missing"}<br>'
+            f'<span style="color:{MUTED}">{ms("memory", 14)} {config.MODEL}</span></div>',
+            unsafe_allow_html=True)
 
 nav.run()

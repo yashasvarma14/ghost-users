@@ -34,6 +34,12 @@ RUNS_DIR = ROOT / "runs"
 PERSONAS_FILE = ROOT / "personas.json"
 GROUND_TRUTH_FILE = ROOT / "ground_truth.json"
 
+# Browser. Locally Playwright's own Chromium is used. On a Linux host (e.g. Streamlit Community Cloud)
+# the container is small and has no sandbox support, so Chromium gets the usual container flags, and
+# the dashboard may point CHROMIUM_PATH at the system browser if Playwright's download is unavailable.
+CHROMIUM_PATH = os.getenv("GHOST_CHROMIUM_PATH") or None
+BROWSER_ARGS = ["--no-sandbox", "--disable-dev-shm-usage"] if os.name == "posix" else []
+
 # Viewports. Mobile uses Playwright's built-in iPhone profile (real user agent,
 # touch, device scale) instead of just a narrow window.
 DESKTOP_VIEWPORT = {"width": 1280, "height": 800}

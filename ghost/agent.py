@@ -214,14 +214,16 @@ def run_ghost(persona: dict, goal: str, start_url: str, variant: str | None = No
 
     with sync_playwright() as p:
         try:
-            browser = p.chromium.launch(headless=headless)
+            browser = p.chromium.launch(headless=headless, executable_path=config.CHROMIUM_PATH,
+                                        args=config.BROWSER_ARGS)
         except PWError as e:
             if headless:
                 raise
             # A visible window can fail to open when the dashboard runs without desktop access
             # (e.g. started from a background service): "spawn UNKNOWN". The test itself doesn't
             # need a window, so fall back to a hidden browser and note it instead of failing.
-            browser = p.chromium.launch(headless=True)
+            browser = p.chromium.launch(headless=True, executable_path=config.CHROMIUM_PATH,
+                                        args=config.BROWSER_ARGS)
             record["notes"] = record.get("notes", []) + [
                 "Couldn't open a visible browser window here, so this run used a hidden one. "
                 f"({str(e).splitlines()[0]})"]
