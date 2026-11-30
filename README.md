@@ -1,4 +1,4 @@
-# 👻 Ghost Users
+# Ghost Users
 
 **Agentic-AI usability testing.** AI personas ("ghosts") open a real website in a real browser, try to complete a goal, and think out loud while they do it. The app reports where they struggled, shows a conversion funnel, and runs a proper A/B comparison between two versions of a page.
 
@@ -23,7 +23,7 @@ notepad .env          # paste your key after ANTHROPIC_API_KEY=
 
 On Mac/Linux use `python3 -m venv .venv`, `.venv/bin/python` instead of `.venv\Scripts\python`, `cp` instead of `copy`, and any text editor.
 
-### ⭐ The single command: run the full experiment
+### The single command: run the full experiment
 
 ```powershell
 .venv\Scripts\python run_experiment.py --analyze
@@ -83,13 +83,13 @@ Every step:
 
 ### Personas (`personas.json`, editable)
 
-| | Persona | Age | Device | Tech | Patience |
-|---|---|---|---|---|---|
-| 🏃 | Jordan, college student between classes | 20 | mobile | high | low |
-| 👵 | Margaret, first-time online orderer | 68 | desktop | low | high |
-| 🧮 | Priya, budget-conscious price comparer | 26 | desktop | medium | medium |
-| 👶 | Dave, distracted parent | 41 | mobile | medium | low |
-| ⚡ | Alex, power user | 29 | desktop | high | medium |
+| Persona | Age | Device | Tech | Patience |
+|---|---|---|---|---|
+| Jordan, college student between classes | 20 | mobile | high | low |
+| Margaret, first-time online orderer | 68 | desktop | low | high |
+| Priya, budget-conscious price comparer | 26 | desktop | medium | medium |
+| Dave, distracted parent | 41 | mobile | medium | low |
+| Alex, power user | 29 | desktop | high | medium |
 
 Mobile personas use Playwright's iPhone 13 emulation (real viewport, user agent, touch).
 
@@ -105,7 +105,7 @@ Mobile personas use Playwright's iPhone 13 emulation (real viewport, user agent,
 
 ### Test site with ground truth (`site/`, `ground_truth.json`)
 
-**CampusEats** is a small campus food store (menu → item → cart → checkout → confirmation). Both variants share the same menu, prices, cart logic and food photos (`site/shared/`; photos from Unsplash, credited in `site/shared/img/CREDITS.md`); only the UI differs, so any A/B difference comes from the UX. Both experiments in the results below ran before the photos were added.
+**CampusEats** is a small campus food store (menu → item → cart → checkout → confirmation). Both variants share the same menu, prices, cart logic and food photos (`site/shared/`; photos from Unsplash, credited in `site/shared/img/CREDITS.md`); only the UI differs, so any A/B difference comes from the UX. The first two runs in the results below ran before the photos were added; the headline run uses them.
 
 - **Variant A (clean):** labeled cart in the header with a count, a "View cart →" link after adding, one clear "Checkout →" button, a 4-field checkout with inline errors.
 - **Variant B (flawed)** has 4 planted flaws:
@@ -150,7 +150,7 @@ Each persona's traits cite published research on how real shoppers behave:
 - **Extra costs as the top checkout-abandonment reason** ([Baymard](https://baymard.com/blog/cart-abandonment-rate)): Priya.
 - **Jakob's Law** ([NN/g](https://www.nngroup.com/videos/jakobs-law-internet-ux/)): Alex.
 
-The sources appear on the Personas page, and the robustness check appears on the Personas page and on How it works §4.
+The sources appear on the Personas page, and the robustness check appears on the Personas page and in the technical details on How it works.
 
 ---
 
@@ -230,7 +230,7 @@ The same 30-session design was re-run on the restyled CampusEats, with the rage-
 4. **Each step is a fresh request** (not a growing chat with every old screenshot), so step 15 costs about the same as step 1.
 5. **Variants run interleaved in shuffled order**, so API slowdowns or flakiness hit both arms equally.
 6. **Sequential by default**, with `--parallel N` available. Cost is the same either way; sequential is less flaky.
-7. **Rage quit requires still being stuck (bug found and fixed).** Frustration only cools down after two calm steps, so right after a ghost solved a problem it was still at 5 for one step. The medium-patience rule counted that calm step as its "second 5" and force-quit ghosts *at the exact moment they had just closed the popup*. After CampusEats was restyled (Fraunces + Inter instead of emoji, no layout or flaw changes), a re-run had 4 of these false quits, which pushed B down to 33%. Now a step only counts toward a rage quit if the ghost reported an obstacle on it. I checked the headline experiment `main`: all 6 of its forced quits happened while the ghost was still stuck, so its numbers are unaffected. That re-run is archived in `runs/experiments/archive/` and not used (so are the early stage-3 test runs).
+7. **Rage quit requires still being stuck (bug found and fixed).** Frustration only cools down after two calm steps, so right after a ghost solved a problem it was still at 5 for one step. The medium-patience rule counted that calm step as its "second 5" and force-quit ghosts *at the exact moment they had just closed the popup*. After CampusEats was restyled (Fraunces + Inter instead of emoji, no layout or flaw changes), a re-run had 4 of these false quits, which pushed B down to 33%. Now a step only counts toward a rage quit if the ghost reported an obstacle on it. I checked the first run `main`: all 6 of its forced quits happened while the ghost was still stuck, so its numbers are unaffected. That re-run is archived in `runs/experiments/archive/` and not used (so are the early stage-3 test runs).
 
 ## Limitations
 
@@ -251,11 +251,16 @@ serve_site.py          local server for both variants
 config.py              all settings (reads .env)
 personas.json          the 5 personas (editable)
 ground_truth.json      the planted flaws + success criteria
+ui/                    dashboard styles (swiss.css), the session player and the Overview replay
+scripts/build_demo.py  rebuilds the Overview replay from two recorded runs
+assets/                logo, icon and the replay's data
+campuseats-fixed/      standalone copy of the store with the flaws fixed (static, no server needed)
 ghost/
   observer.py          screenshot + numbered element extraction
   brain.py             Claude prompt + tools (and a free mock brain)
   agent.py             the observe → decide → act → log loop, guardrails, frustration model
   analysis.py          metrics, funnel, stats, usability score, LLM issue extraction
+  sensitivity.py       replays logged sessions under 48 alternative frustration rulebooks
 site/
   shared/              menu, prices, cart logic, styles (identical for A and B)
   variant_a/           clean UI
