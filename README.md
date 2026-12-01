@@ -8,16 +8,55 @@ AI test users that walk through a website, think out loud and give up where real
 
 Final project, MSBA Digital Product Management. The demo shows every recorded session and result; live runs in the hosted version are passcode-protected because they use paid API calls.
 
-## Use it on your own site, from Claude
+## Claude skill: run Ghost Users on your own site
 
-Ghost Users is also a Claude Code plugin, so anyone can run it against two versions of their own site without building an A/B test or a ghost. Install it once:
+Ghost Users ships as a Claude skill, so anyone using Claude Code can test two versions of their own site without building an A/B test or a ghost. You ask in plain words; Claude sets everything up, runs the personas and reports back.
+
+**Requirements:** [Claude Code](https://claude.com/claude-code), Python 3.11+, Git, and an Anthropic API key (the ghosts call the API; about $0.05 per session).
+
+### Install
+
+Option 1, as a plugin (recommended, updates with one command). In a terminal:
 
 ```
 claude plugin marketplace add yashasvarma14/ghost-users
 claude plugin install ghost-users@ghost-users
 ```
 
-Then ask in plain words, for example: *“Send in the ghosts: compare staging.mysite.com with mysite.com on ‘start a free trial’.”* The skill (`skills/ghost-users/SKILL.md`) has Claude set up the browser, confirm the cost, run all five personas on both versions and report the verdict, who struggled and the issues in the ghosts’ own words. It needs an Anthropic API key and costs about $0.05 per session. On your own sites success is what each ghost reports, since orders can only be verified on the bundled test store.
+or, inside a Claude Code session, `/plugin marketplace add yashasvarma14/ghost-users` and then `/plugin install ghost-users@ghost-users`. Start a new session afterwards so Claude picks it up.
+
+Option 2, as a standalone skill. Copy the `skills/ghost-users` folder from this repo into `~/.claude/skills/` (all your projects) or into a project's `.claude/skills/` folder. On first use the skill clones this repo to `~/.ghost-users` and keeps its data in `~/.ghost-users-data`.
+
+### Add your API key
+
+Either set `ANTHROPIC_API_KEY` in your environment, or put a line `ANTHROPIC_API_KEY=...` in the skill's data folder's `.env` file; on first use Claude tells you the exact path. Add it yourself: the skill never asks you to paste a key into the chat.
+
+### Use it
+
+Ask Claude, for example:
+
+- *“Send in the ghosts: compare staging.mysite.com with mysite.com on ‘start a free trial’.”*
+- *“Which of these two checkout pages works better for finding the shipping cost? A: … B: …”*
+- *“Send in the ghosts on the CampusEats demo”* (no site of your own needed: runs the bundled store with four planted flaws).
+
+Or call it directly with `/ghost-users:ghost-users`.
+
+What Claude does:
+
+1. The first time, sets up its own Python environment and browser (a few minutes, once).
+2. Confirms the two URLs, the goal and the size, and states the cost before spending anything: a quick look is 10 sessions (5 personas × 2 versions, about $0.50); a result worth deciding on is 30 sessions (about $1.50).
+3. Runs every persona on both versions in a real browser.
+4. Reports the verdict and how sure it is (Fisher’s exact test), a table of success, steps, frustration and give-ups per version, which personas struggled, and the top issues with quotes from the ghosts, plus the caveats.
+5. Offers the dashboard to replay any session step by step.
+
+Only test sites you own or are allowed to test. Ghosts stay on each start URL’s domain and type only obviously fake data, but don’t point them at a live checkout that charges real money. On your own sites success is what each ghost reports, since orders can only be verified on the bundled test store.
+
+### Update or remove
+
+```
+claude plugin update ghost-users@ghost-users
+claude plugin uninstall ghost-users@ghost-users
+```
 
 ---
 
