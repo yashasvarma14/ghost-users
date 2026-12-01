@@ -1,0 +1,9 @@
+{
+  "name": "ghost-users",
+  "version": "1.0.0",
+  "description": "AI test users that walk through two versions of your site, think out loud and give up where your customers would. Returns success rates, a significance test and the issues in the ghosts' own words.",
+  "author": { "name": "yashasvarma14" },
+  "homepage": "https://ghost-users.streamlit.app",
+  "repository": "https://github.com/yashasvarma14/ghost-users",
+  "keywords": ["usability", "ab-testing", "ux", "playwright", "personas"]
+}

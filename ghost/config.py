@@ -9,6 +9,10 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parent.parent  # the repo root
+# Where runs and the API key live. Defaults to the repo; the Claude plugin points it at a folder that
+# survives plugin updates (GHOST_DATA_DIR), since the installed plugin folder is replaced on update.
+DATA_DIR = Path(os.getenv("GHOST_DATA_DIR") or ROOT).expanduser().resolve()
+load_dotenv(DATA_DIR / ".env")
 load_dotenv(ROOT / ".env")
 
 # The model the ghosts "think" with. Sonnet is the sweet spot for this: it can
@@ -30,7 +34,7 @@ RUN_TIMEOUT_S = float(os.getenv("GHOST_RUN_TIMEOUT_S", "60"))
 ACTION_TIMEOUT_MS = 3000  # how long Playwright tries a single click/type
 
 # Where every run's JSON + screenshots go.
-RUNS_DIR = ROOT / "runs"
+RUNS_DIR = DATA_DIR / "runs"
 PERSONAS_FILE = ROOT / "data" / "personas.json"
 GROUND_TRUTH_FILE = ROOT / "data" / "ground_truth.json"
 

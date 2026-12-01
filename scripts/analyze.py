@@ -56,7 +56,11 @@ def print_report(manifest, rep):
         print(f"  {p['persona']:<12} {p['variant']}  success {pct(p['success_rate']):>4}  "
               f"steps {p['avg_steps']:>4}  frustration {p['avg_frustration']:.2f}  gave up {p['gave_up']}/{p['runs']}")
 
-    print("\n-- Funnel (% of runs reaching each page) --")
+    if rep.get("urls"):
+        print("\nSites: " + "   ".join(f"{v} = {u}" for v, u in rep["urls"].items()))
+        print("Success is what each ghost reported (orders can only be verified on CampusEats).")
+    if rep["funnel"]:
+        print("\n-- Funnel (% of runs reaching each page) --")
     for v, stages in rep["funnel"].items():
         print(f"  {v}: " + "  →  ".join(f"{s['stage']} {s['pct']:.0f}%" for s in stages))
 
@@ -65,7 +69,8 @@ def print_report(manifest, rep):
         a, b = ab["per_arm"]["A"], ab["per_arm"]["B"]
         t = ab["success_test"]
         print("\n-- A/B experiment --")
-        print(f"  {'':<22}{'A (clean)':>12}{'B (flawed)':>12}")
+        la, lb = ("A", "B") if rep.get("urls") else ("A (clean)", "B (flawed)")
+        print(f"  {'':<22}{la:>12}{lb:>12}")
         print(f"  {'runs':<22}{a['n']:>12}{b['n']:>12}")
         print(f"  {'success rate':<22}{pct(a['success_rate']):>12}{pct(b['success_rate']):>12}")
         print(f"  {'avg steps (all)':<22}{a['avg_steps']:>12.1f}{b['avg_steps']:>12.1f}")
@@ -122,7 +127,7 @@ def main():
     args = ap.parse_args()
     manifest, rep, path = run_analysis(args.experiment, use_llm=not args.no_llm, refresh=args.refresh)
     print_report(manifest, rep)
-    print(f"\nSaved: {path.relative_to(config.ROOT)}")
+    print(f"\nSaved: {path}")
 
 
 if __name__ == "__main__":

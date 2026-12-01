@@ -80,15 +80,18 @@ def build_plan(personas, variants, n):
     return plan
 
 
-def run_plan(persona_ids, variants, n, goal, mock=False, parallel=1, name="", on_done=None, on_crash=None):
+def run_plan(persona_ids, variants, n, goal, mock=False, parallel=1, name="", on_done=None, on_crash=None,
+             urls=None):
     """Runs the whole experiment and returns its manifest.
 
     Shared by the CLI below and the dashboard's A/B tab. `on_done(i, total, record)`
-    and `on_crash(i, total, job, error)` are progress callbacks.
+    and `on_crash(i, total, job, error)` are progress callbacks. `urls` = {"A": url, "B": url} compares
+    any two sites instead of the bundled CampusEats store (no local servers are started then).
     """
     personas_all = load_personas()
     plan = build_plan(persona_ids, variants, n)
-    urls = ensure_servers_running()
+    custom = bool(urls)
+    urls = urls or ensure_servers_running()
     exp_id = datetime.now().strftime("exp-%Y%m%d-%H%M%S") + (f"-{name}" if name else "")
     manifest = {
         "experiment_id": exp_id,
@@ -98,6 +101,7 @@ def run_plan(persona_ids, variants, n, goal, mock=False, parallel=1, name="", on
         "started_at": datetime.now().isoformat(timespec="seconds"),
         "personas": persona_ids,
         "variants": variants,
+        "urls": {v: urls[v] for v in variants} if custom else None,
         "n_per_cell": n,
         # The plan, per arm. This is what the sample-ratio check compares against.
         "planned_runs": {v: len(persona_ids) * n for v in variants},
@@ -161,12 +165,21 @@ def main():
     ap.add_argument("--variants", nargs="+", default=["A", "B"], choices=["A", "B"])
     ap.add_argument("--n", type=int, default=3, help="runs per persona per variant")
     ap.add_argument("--parallel", type=int, default=1, help="browsers at once (default 1 = sequential)")
-    ap.add_argument("--goal", default=gt["goal"])
+    ap.add_argument("--goal", default=None, help="the task for every ghost (default: the CampusEats burrito order)")
+    ap.add_argument("--url-a", help="compare your own sites: version A's start URL")
+    ap.add_argument("--url-b", help="version B's start URL (use with --url-a and --goal)")
     ap.add_argument("--mock", action="store_true", help="rule-based brain, no API calls")
     ap.add_argument("--yes", action="store_true", help="don't ask for confirmation")
     ap.add_argument("--name", default="", help="optional label for this experiment")
     ap.add_argument("--analyze", action="store_true", help="run analyze.py on the results when done")
     args = ap.parse_args()
+
+    urls = None
+    if args.url_a or args.url_b:
+        if not (args.url_a and args.url_b and args.goal):
+            sys.exit("Comparing your own sites needs --url-a, --url-b and --goal.")
+        urls = {"A": args.url_a, "B": args.url_b}
+    args.goal = args.goal or gt["goal"]
 
     persona_ids = list(personas_all) if args.personas == ["all"] else args.personas
     unknown = [p for p in persona_ids if p not in personas_all]
@@ -192,7 +205,7 @@ def main():
 
     t0 = time.time()
     manifest = run_plan(persona_ids, args.variants, args.n, args.goal, mock=args.mock,
-                        parallel=args.parallel, name=args.name, on_done=on_done, on_crash=on_crash)
+                        parallel=args.parallel, name=args.name, on_done=on_done, on_crash=on_crash, urls=urls)
     total_cost = sum(r["cost_usd"] for r in manifest["runs"])
     print(f"\nDone: {len(manifest['runs'])} runs, {len(manifest['errors'])} crashes, "
           f"{(time.time() - t0) / 60:.1f} min, ${total_cost:.2f}.")
@@ -200,7 +213,7 @@ def main():
         arm = [r for r in manifest["runs"] if r["variant"] == v]
         wins = sum(r["status"] == "success" for r in arm)
         print(f"  Variant {v}: {wins}/{len(arm)} reported success (planned {manifest['planned_runs'][v]})")
-    print(f"Saved: runs/experiments/{manifest['experiment_id']}.json")
+    print(f"Saved: {config.RUNS_DIR / 'experiments' / (manifest['experiment_id'] + '.json')}")
 
     if args.analyze:
         from scripts import analyze

@@ -823,15 +823,16 @@ def page_report():
         + '</div>', unsafe_allow_html=True)
 
     # ---- 3. evidence: where sessions drop off ------------------------------------------------
-    section("", "Where sessions drop off")
-    frows = [{"Stage": s["stage"].title(), "Variant": f"Variant {v}" if v in ("A", "B") else "Sessions",
-              "Reached": s["pct"]} for v, stages in rep["funnel"].items() for s in stages]
-    ff = px.bar(pd.DataFrame(frows), x="Stage", y="Reached", color="Variant", barmode="group",
-                color_discrete_map={f"Variant {k}": c for k, c in VARIANT_COLORS.items()} | {"Sessions": TEXT})
-    ff.update_traces(marker_line_width=0, hovertemplate="%{x}: %{y:.0f}% reached<extra></extra>")
-    ff.update_layout(bargap=0.4, bargroupgap=0.1, barcornerradius=2)
-    ff.update_yaxes(title="", ticksuffix="%", range=[0, 105]); ff.update_xaxes(title="")
-    st.plotly_chart(style_fig(ff, 280), width="stretch", config={"displayModeBar": False})
+    if rep["funnel"]:  # custom sites have no known funnel pages
+        section("", "Where sessions drop off")
+        frows = [{"Stage": s["stage"].title(), "Variant": f"Variant {v}" if v in ("A", "B") else "Sessions",
+                  "Reached": s["pct"]} for v, stages in rep["funnel"].items() for s in stages]
+        ff = px.bar(pd.DataFrame(frows), x="Stage", y="Reached", color="Variant", barmode="group",
+                    color_discrete_map={f"Variant {k}": c for k, c in VARIANT_COLORS.items()} | {"Sessions": TEXT})
+        ff.update_traces(marker_line_width=0, hovertemplate="%{x}: %{y:.0f}% reached<extra></extra>")
+        ff.update_layout(bargap=0.4, bargroupgap=0.1, barcornerradius=2)
+        ff.update_yaxes(title="", ticksuffix="%", range=[0, 105]); ff.update_xaxes(title="")
+        st.plotly_chart(style_fig(ff, 280), width="stretch", config={"displayModeBar": False})
     tl = pd.DataFrame(analysis.frustration_timeline(runs))
     tl["variant_label"] = tl["variant"].map(lambda v: f"Variant {v}" if v in ("A", "B") else "Sessions")
 

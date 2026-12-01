@@ -8,6 +8,17 @@ AI test users that walk through a website, think out loud and give up where real
 
 Final project, MSBA Digital Product Management. The demo shows every recorded session and result; live runs in the hosted version are passcode-protected because they use paid API calls.
 
+## Use it on your own site, from Claude
+
+Ghost Users is also a Claude Code plugin, so anyone can run it against two versions of their own site without building an A/B test or a ghost. Install it once:
+
+```
+claude plugin marketplace add yashasvarma14/ghost-users
+claude plugin install ghost-users@ghost-users
+```
+
+Then ask in plain words, for example: *“Send in the ghosts: compare staging.mysite.com with mysite.com on ‘start a free trial’.”* The skill (`skills/ghost-users/SKILL.md`) has Claude set up the browser, confirm the cost, run all five personas on both versions and report the verdict, who struggled and the issues in the ghosts’ own words. It needs an Anthropic API key and costs about $0.05 per session. On your own sites success is what each ghost reports, since orders can only be verified on the bundled test store.
+
 ---
 
 ## Abstract
@@ -150,6 +161,7 @@ copy .env.example .env    # then add your API key to .env
 
 | Command | Purpose |
 |---|---|
+| `python scripts/run_experiment.py --url-a <url> --url-b <url> --goal "<task>" --n 1` | Compares two versions of your own site (5 personas × 2 versions = 10 sessions) |
 | `python scripts/run_experiment.py --analyze` | Runs the full 30-session experiment and prints the analysis (about $1.50 and 13 minutes; asks before spending) |
 | `streamlit run app.py` | Opens the dashboard with the three published experiments |
 | `python scripts/run_one.py --persona margaret --variant B` | Runs a single session, printed step by step |
@@ -162,6 +174,8 @@ The saved results can be browsed in the dashboard without an API key; running ne
 
 ```
 app.py              the dashboard (Streamlit entry point)
+skills/             the Claude skill that runs Ghost Users on any two sites
+.claude-plugin/     the Claude Code plugin and marketplace manifests
 ghost/              the engine: agent loop, observation, Claude prompts, frustration model,
                     analysis, sensitivity replay, and config
 scripts/            command-line tools: run_one, run_experiment, analyze, serve_site, build_demo

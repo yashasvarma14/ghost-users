@@ -1,0 +1,12 @@
+{
+  "name": "ghost-users",
+  "owner": { "name": "yashasvarma14" },
+  "description": "Ghost Users: AI persona usability testing and A/B comparison for any two versions of a website.",
+  "plugins": [
+    {
+      "name": "ghost-users",
+      "source": "./",
+      "description": "Send AI personas through two versions of your site and get an A/B usability report."
+    }
+  ]
+}

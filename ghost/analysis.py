@@ -467,6 +467,8 @@ def flaw_detection(runs_b: list[dict], issues: list[dict], matches: list[dict], 
 
 def build_report(manifest: dict | None, runs: list[dict], use_llm: bool = True, cached: dict | None = None) -> dict:
     gt = load_ground_truth()
+    # Two sites of your own: no known funnel pages and no planted flaws to score against.
+    custom = bool(manifest and manifest.get("urls"))
     rows = [run_summary(r) for r in runs]
     variants = sorted({r["variant"] for r in rows})
     report = {
@@ -474,7 +476,8 @@ def build_report(manifest: dict | None, runs: list[dict], use_llm: bool = True, 
         "goal": runs[0]["goal"] if runs else None,
         "n_runs": len(runs),
         "rows": rows,
-        "funnel": funnel(runs, gt["funnel_stages"]),
+        "urls": manifest.get("urls") if manifest else None,
+        "funnel": {} if custom else funnel(runs, gt["funnel_stages"]),
         "persona_breakdown": persona_breakdown(rows),
         # Same yardstick for every variant: the shortest successful path found on ANY variant.
         "usability": {v: usability_score([r for r in rows if r["variant"] == v],
@@ -497,7 +500,7 @@ def build_report(manifest: dict | None, runs: list[dict], use_llm: bool = True, 
             llm["issues"][v] = issues
             for k in u:
                 llm["usage"][k] += u[k]
-        if "B" in llm["issues"]:
+        if "B" in llm["issues"] and not custom:
             matches, u = match_flaws(llm["issues"]["B"], gt["flaws"])
             llm["matches_B"] = matches
             for k in u:
