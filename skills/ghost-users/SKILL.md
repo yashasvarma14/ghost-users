@@ -13,6 +13,8 @@ The tool is already written; do not re-implement it. Run the scripts below.
 - Tool folder: `${CLAUDE_PLUGIN_ROOT}`
 - Data folder (environment, results, API key): `${CLAUDE_PLUGIN_DATA}`
 
+If the two paths above still read literally as `${...}`, this skill was copied in on its own rather than installed as a plugin. Then use `~/.ghost-users` as the tool folder (create it with `git clone https://github.com/yashasvarma14/ghost-users ~/.ghost-users` if it does not exist, `git -C ~/.ghost-users pull` if it does) and `~/.ghost-users-data` as the data folder, and substitute those paths in every command below.
+
 ## 1. One-time setup (skip if `${CLAUDE_PLUGIN_DATA}/venv` exists)
 
 ```bash
